@@ -158,3 +158,7 @@ cython_debug/
 *.sqlite
 local_data/
 local_results/
+
+# Private analysis outputs
+**/audit.json
+**/summary.json
