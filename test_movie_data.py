@@ -96,3 +96,39 @@ def test_genre_overlap_and_vote_threshold(tmp_path):
     assert result["genre_ratings"]["Drama"]["mean_rating"] == 8
     with pytest.raises(ValueError):
         summarise(path, 0)
+
+
+
+@pytest.mark.parametrize("rating,votes", [("nan", "100"), ("11", "100"), ("8", "0"), ("8", ""), ("", "100")])
+def test_summary_rejects_invalid_rating_pairs(tmp_path, rating, votes):
+    from movie_data import OUTPUT
+    from movie_summary import summarise
+
+    path = tmp_path / "bad.csv"
+    with path.open("w", encoding="utf-8", newline="") as stream:
+        writer = csv.writer(stream)
+        writer.writerow(OUTPUT)
+        writer.writerow(["tt1", "Invented", "Invented", 2020, 90, "Drama", rating, votes])
+    with pytest.raises(ValueError):
+        summarise(path)
+
+
+def test_summary_rejects_malformed_width(tmp_path):
+    from movie_data import OUTPUT
+    from movie_summary import summarise
+
+    path = tmp_path / "bad.csv"
+    with path.open("w", encoding="utf-8", newline="") as stream:
+        writer = csv.writer(stream)
+        writer.writerow(OUTPUT)
+        writer.writerow(["tt1", "Invented"])
+    with pytest.raises(ValueError, match="Malformed"):
+        summarise(path)
+
+
+def test_database_open_failure_is_not_masked(files, tmp_path, monkeypatch):
+    def fail(*args, **kwargs):
+        raise sqlite3.OperationalError("Cannot open index")
+    monkeypatch.setattr(sqlite3, "connect", fail)
+    with pytest.raises(sqlite3.OperationalError, match="Cannot open"):
+        process(*files, tmp_path / "output")

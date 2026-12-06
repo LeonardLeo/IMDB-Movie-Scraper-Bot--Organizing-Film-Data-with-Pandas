@@ -83,8 +83,8 @@ def process(basics, ratings, output_dir):
     with TemporaryDirectory(dir=output_dir) as temp:
         temp = Path(temp)
         staged_csv, staged_audit = temp/"movies.csv", temp/"audit.json"
+        db = sqlite3.connect(temp/"index.sqlite")
         try:
-            db = sqlite3.connect(temp/"index.sqlite")
             report["rating_rows"] = load_ratings(db, ratings)
             db.execute("CREATE TABLE seen (id TEXT PRIMARY KEY)")
             with staged_csv.open("w",encoding="utf-8",newline="") as stream:

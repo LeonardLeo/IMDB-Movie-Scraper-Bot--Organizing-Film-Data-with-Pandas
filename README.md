@@ -25,7 +25,7 @@ The processing script checks the file headers, title identifiers, duplicate rati
 
 The summary script counts releases by year and genre, and calculates mean film ratings for each genre. A film can belong to several genres, so the genre counts will not necessarily add up to the number of films.
 
-By default, a film must have at least 100 votes to be included in the rating comparison. This avoids comparing films rated by only a handful of users on the same basis as more widely rated films. The minimum can be changed when running the analysis. Each film contributes equally to its genre's average, regardless of how many votes it has received.
+By default, a film must have at least 100 votes to be included in the rating comparison. This avoids comparing films rated by only a handful of users on the same basis as more widely rated films. The minimum can be changed when running the analysis. Each film contributes equally to its genre's average, regardless of how many votes it has received. The summary validates record widths, title identifiers, nonnegative years and runtimes, and matching rating/vote fields before calculating results. Ratings outside the 1–10 range or nonpositive vote counts are rejected.
 
 ## Running the scripts
 
