@@ -1,9 +1,65 @@
 # Movie Metadata Extraction and Analysis
 
-The original project was an exercise in collecting movie information and turning it into a table for analysis. The historical scraper is retained in the repository for reference, but the current redevelopment uses locally obtained, authorised data files instead of making requests to IMDb web pages.
+Movie titles and ratings are stored in separate IMDb data files. The title file contains information such as the name of a film, its release year, genre and running time. The ratings file contains its average rating and number of votes. Using Python, I join these files by their title IDs to create a single table for analysing films by year, genre and rating.
 
-IMDb's [non-commercial dataset terms](https://help.imdb.com/article/imdb/general-information/can-i-use-imdb-data-in-my-software/G5JTRESSHJBBHTGX) prohibit scraping its website and restrict redistribution of its data. For personal, non-commercial analysis, obtain the files from the [official dataset page](https://www.imdb.com/interfaces/), review the terms and keep downloaded data and generated movie tables private. The public repository will contain the processing code and invented test examples, not an IMDb database.
+## Data
 
-The original scraped CSV is not present in this repository. Any new official dataset snapshot is a separate source and cannot be described as the original project data.
+The two files used by the scripts are listed on the [IMDb non-commercial datasets page](https://www.imdb.com/interfaces/). Read the [conditions of use](https://help.imdb.com/article/imdb/general-information/can-i-use-imdb-data-in-my-software/G5JTRESSHJBBHTGX) before downloading them. The scripts work with local files and do not scrape the IMDb website. Keep the downloaded data and generated results private.
 
-The redevelopment is in progress. The new workflow will validate title identifiers, retain missing ratings as missing, combine title and rating files, and provide a reproducible local analysis. Certificate and gross earnings are not available in the two selected official files, so those fields will not be fabricated.
+| File | Information used |
+| --- | --- |
+| title.basics.tsv.gz | Title ID, title type, primary and original titles, adult flag, release year, runtime and genres |
+| title.ratings.tsv.gz | Title ID, average rating and number of votes |
+
+The title ID identifies a film even when another film has the same name. It is therefore a better field to use when joining the two files than the title itself.
+
+## Preparing the data
+
+The ratings are stored in a temporary SQLite database, which allows the title file to be processed one row at a time without loading the entire ratings dataset into memory.
+
+Only titles labelled as movies and not flagged as adult are selected. Television programmes and shorts are excluded. Unrated films are retained with empty rating and vote fields. Missing release years, runtimes and genres are also left blank.
+
+The processing script checks the file headers, title identifiers, duplicate rating and eligible movie IDs, and invalid rating values. It records the number of films, missing values and excluded adult movies in an audit report, along with the SHA-256 fingerprints of the input files. These fingerprints make it possible to identify the exact files used in a run.
+
+## Analysis
+
+The summary script counts releases by year and genre, and calculates mean film ratings for each genre. A film can belong to several genres, so the genre counts will not necessarily add up to the number of films.
+
+By default, a film must have at least 100 votes to be included in the rating comparison. This avoids comparing films rated by only a handful of users on the same basis as more widely rated films. The minimum can be changed when running the analysis. Each film contributes equally to its genre's average, regardless of how many votes it has received.
+
+## Running the scripts
+
+Python 3.11 is used in the test workflow. No external libraries are needed for the processing or summary scripts. Install pytest to run the automated tests:
+
+```bash
+python -m pip install -r requirements-dev.txt
+python -m pytest -q
+```
+
+Place authorised input files in a private folder called `local_data`.
+
+```bash
+python movie_data.py --basics local_data/title.basics.tsv.gz --ratings local_data/title.ratings.tsv.gz --output local_results
+python movie_summary.py local_results/movies.csv --min-votes 100 --output local_results/summary.json
+```
+
+| Output | Contents |
+| --- | --- |
+| movies.csv | Film titles, years, runtimes, genres, ratings and votes |
+| audit.json | Input fingerprints and data quality counts |
+| summary.json | Release counts, rating coverage and genre comparisons |
+
+Use a separate output directory for each dataset snapshot. Existing output files are not overwritten.
+
+## Tests and limitations
+
+The automated tests use invented film records to check data joining, missing ratings, duplicate IDs, invalid ratings, output protection, genre overlap and the minimum vote threshold. The full workflow has not yet been verified on authorised real movie data, so no empirical movie findings are reported here.
+
+IMDb ratings reflect the users who chose to vote, rather than the entire cinema audience. Neither input file contains box office earnings or age certificates.
+
+## Project files
+
+- `movie_data.py`: reads, validates and joins the files.
+- `movie_summary.py`: calculates release counts and rating comparisons.
+- `test_movie_data.py`: tests using invented film records.
+- `requirements-dev.txt`: test dependencies.
