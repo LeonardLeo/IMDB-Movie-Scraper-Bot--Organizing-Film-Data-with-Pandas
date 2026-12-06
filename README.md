@@ -51,9 +51,21 @@ python movie_summary.py local_results/movies.csv --min-votes 100 --output local_
 
 Use a separate output directory for each dataset snapshot. Existing output files are not overwritten.
 
+## Local visual report
+
+After creating the movie table, generate a standalone HTML report for private use:
+
+```bash
+python movie_report.py local_results/movies.csv --min-votes 100 --output local_results/report.html
+```
+
+The report contains release counts by decade, genre counts, rating coverage and a genre comparison table. It needs no browser-side network access. All text labels are escaped and existing report files are protected from overwrite. Keep the derived HTML report private under the source conditions.
+
+The original scraping bot is retained as historical source material; the maintained workflow uses only authorised local files and does not run the legacy scraper.
+
 ## Tests and limitations
 
-The automated tests use invented film records to check data joining, missing ratings, duplicate IDs, invalid ratings, output protection, genre overlap and the minimum vote threshold. The full workflow has not yet been verified on authorised real movie data, so no empirical movie findings are reported here.
+The automated tests use invented film records to check data joining, missing ratings, duplicate IDs, invalid ratings, output protection, genre overlap and the minimum vote threshold. The scale check (`python scale_check.py`) exercises the entire compressed-file pipeline, SQLite join, summary and HTML report on 100,000 invented title records. The full workflow has not yet been verified on authorised real movie data, so no empirical movie findings are reported here.
 
 IMDb ratings reflect the users who chose to vote, rather than the entire cinema audience. Neither input file contains box office earnings or age certificates.
 
