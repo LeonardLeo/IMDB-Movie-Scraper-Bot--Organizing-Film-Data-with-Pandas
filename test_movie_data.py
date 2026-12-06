@@ -63,3 +63,36 @@ def test_no_overwrite(files,tmp_path):
     process(*files,output)
     with pytest.raises(FileExistsError):
         process(*files,output)
+
+
+def test_summary_from_processed_data(files, tmp_path):
+    from movie_summary import summarise
+
+    output = tmp_path / "output"
+    process(*files, output)
+    result = summarise(output / "movies.csv")
+    assert result["movies"] == 2
+    assert result["rated_movies"] == 1
+    assert result["unrated_movies"] == 1
+    assert result["releases_by_year"] == {2022: 1}
+    assert result["genre_counts"] == {"Drama": 1}
+    assert result["genre_ratings"] == {"Drama": {"movies": 1, "mean_rating": 7.4}}
+    assert summarise(output / "movies.csv", 301)["genre_ratings"] == {}
+
+
+def test_genre_overlap_and_vote_threshold(tmp_path):
+    from movie_data import OUTPUT
+    from movie_summary import summarise
+
+    path = tmp_path / "movies.csv"
+    with path.open("w", encoding="utf-8", newline="") as stream:
+        writer = csv.writer(stream)
+        writer.writerow(OUTPUT)
+        writer.writerow(["tt1", "A", "A", 2020, 90, "Drama,Comedy", 8, 100])
+        writer.writerow(["tt2", "B", "B", 2021, 80, "Drama", 6, 99])
+    result = summarise(path)
+    assert result["genre_counts"] == {"Comedy": 1, "Drama": 2}
+    assert result["movies_meeting_threshold"] == 1
+    assert result["genre_ratings"]["Drama"]["mean_rating"] == 8
+    with pytest.raises(ValueError):
+        summarise(path, 0)
