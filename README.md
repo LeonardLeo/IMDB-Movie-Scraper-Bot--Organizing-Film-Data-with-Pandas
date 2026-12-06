@@ -65,7 +65,7 @@ The original scraping bot is retained as historical source material; the maintai
 
 ## Tests and limitations
 
-The automated tests use invented film records to check data joining, missing ratings, duplicate IDs, invalid ratings, output protection, genre overlap and the minimum vote threshold. The scale check (`python scale_check.py`) exercises the entire compressed-file pipeline, SQLite join, summary and HTML report on 100,000 invented title records. The full workflow has not yet been verified on authorised real movie data, so no empirical movie findings are reported here.
+The automated tests use invented film records to check data joining, missing ratings, duplicate IDs, invalid ratings, output protection, genre overlap and the minimum vote threshold. The scale check (`python scale_check.py`) exercises the entire compressed-file pipeline, SQLite join, summary and HTML report on 100,000 invented title records. The [recorded scale check](https://github.com/LeonardLeo/IMDb-Movie-Metadata-Analysis/actions/runs/47708263324) passed 15 tests and processed 100,000 invented title records plus 50,000 invented rating records in 11.82 seconds on its workflow runner. Traced peak Python allocations were 1.86 MiB; that measurement excludes native SQLite memory and does not represent total process memory. The full workflow has not yet been verified on authorised real movie data, so no empirical movie findings are reported here.
 
 IMDb ratings reflect the users who chose to vote, rather than the entire cinema audience. Neither input file contains box office earnings or age certificates.
 
