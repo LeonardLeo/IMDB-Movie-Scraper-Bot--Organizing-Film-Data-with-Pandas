@@ -1,45 +1,9 @@
-# IMDB Movie Scraper Bot
+# Movie Metadata Extraction and Analysis
 
-## Overview
-The IMDB Movie Scraper Bot is a Python-based tool designed to automate the extraction of movie data from IMDb's website. It aims to simplify the process of gathering comprehensive movie information for analysis and decision-making in the entertainment industry. The IMDB Movie Scraper Bot is a web scraping tool designed to extract movie data from the IMDb website. Leveraging Python's BeautifulSoup library, the bot navigates through IMDb's movie listings, retrieving information such as movie title, release year, runtime, genre, certificate, rating, director, stars, votes, and gross earnings. The extracted data is then organized into a structured format using the Pandas library in Python.
+The original project was an exercise in collecting movie information and turning it into a table for analysis. The historical scraper is retained in the repository for reference, but the current redevelopment uses locally obtained, authorised data files instead of making requests to IMDb web pages.
 
-## Objective
-The objective of this project was to develop a web scraping bot capable of extracting movie data from IMDb's website. The goal was to automate the collection of movie details, including title, release year, runtime, genre, rating, and more, into a structured format for further analysis.
+IMDb's [non-commercial dataset terms](https://help.imdb.com/article/imdb/general-information/can-i-use-imdb-data-in-my-software/G5JTRESSHJBBHTGX) prohibit scraping its website and restrict redistribution of its data. For personal, non-commercial analysis, obtain the files from the [official dataset page](https://www.imdb.com/interfaces/), review the terms and keep downloaded data and generated movie tables private. The public repository will contain the processing code and invented test examples, not an IMDb database.
 
-## Approach
-Utilizing Python's BeautifulSoup library for web scraping and Pandas for data manipulation, the bot navigates through IMDb's movie listings, extracting relevant information from each page. Pagination handling ensures complete data retrieval, while quality checks validate the data's integrity and accuracy.
+The original scraped CSV is not present in this repository. Any new official dataset snapshot is a separate source and cannot be described as the original project data.
 
-## Key Features
-1. **Web Scraping:** The bot employs web scraping techniques to extract movie details from IMDb's movie listings, enabling users to gather a vast amount of movie data efficiently.
-2. **Data Organization:** Utilizing the Pandas library, the scraped movie data is structured into a pandas DataFrame, facilitating easy manipulation, analysis, and exportation to various formats such as CSV files.
-3. **Automation:** The bot's automation capabilities allow for scheduled data scraping at predefined intervals, ensuring that users can maintain an updated repository of movie information without manual intervention.
-
-## Potential Applications
-- **Market Research:** Researchers and analysts can use the scraped movie data to study trends, preferences, and audience behavior in the film industry, aiding in market segmentation and targeting.
-- **Content Recommendation:** Streaming platforms and media companies can leverage the movie dataset to enhance content recommendation algorithms, providing personalized movie suggestions to users based on their preferences and viewing history.
-- **Decision-Making:** Filmmakers, producers, and studio executives can utilize the insights derived from the movie data to inform their decision-making processes regarding film production, distribution, marketing strategies, and investment opportunities.
-
-## Features
-- Scrapes movie data from IMDb
-- Extracts details such as title, release year, runtime, genre, rating, and more
-- Handles pagination for comprehensive data collection
-- Conducts quality checks to ensure data accuracy
-
-## Usage
-1. Run the `imdb_scraping_bot.py` script.
-2. The bot will automatically scrape data and save it as a CSV file in the `scraped_data` directory.
-3. Data is organized in a structured format for further analysis.
-
-## Dependencies
-- Python 3.x
-- BeautifulSoup
-- Pandas
-- Requests
-
-## Contributors
-- [Onyiriuba Leonard](https://www.linkedin.com/in/chukwubuikem-leonard-onyiriuba/)
-
-## License
-This project is licensed under the MIT License.
-
-
+The redevelopment is in progress. The new workflow will validate title identifiers, retain missing ratings as missing, combine title and rating files, and provide a reproducible local analysis. Certificate and gross earnings are not available in the two selected official files, so those fields will not be fabricated.
