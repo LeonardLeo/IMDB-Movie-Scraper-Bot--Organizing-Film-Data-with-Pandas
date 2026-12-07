@@ -1,8 +1,6 @@
 # IMDb Movie Metadata Analysis
 
-I built a Python pipeline to work with IMDb's title and rating files. I was interested in how the number of films, their genres, runtimes and audience ratings vary by release year. The title file contains the film details, while the rating file contains the average rating and vote count.
-
-The scripts join those files and produce a report that can be opened locally in a browser.
+IMDb stores film details and audience ratings in separate files. I wrote a Python pipeline that joins them using the IMDb title identifier, so films can be compared by release year, genre, runtime and rating. The results are presented in an interactive report that runs locally in a browser.
 
 ![Annual release chronology using invented film records](docs/release-chronology-demo.svg)
 
@@ -76,6 +74,6 @@ python -m pytest -q
 python scale_check.py
 ```
 
-The tests cover the join, invalid inputs, duplicate identifiers, summary calculations and report generation. The [previous verified workflow](https://github.com/LeonardLeo/IMDb-Movie-Metadata-Analysis/actions/runs/47887384491) tested the pipeline and report using invented records. Real-data results require an authorised local copy of the IMDb datasets.
+The tests cover the join, invalid inputs, duplicate identifiers, summary calculations and report generation. The [pipeline test run](https://github.com/LeonardLeo/IMDb-Movie-Metadata-Analysis/actions/runs/47887384491) tested the pipeline and report using invented records. Real-data results require an authorised local copy of the IMDb datasets.
 
 The original scraping script is also included in the repository.
