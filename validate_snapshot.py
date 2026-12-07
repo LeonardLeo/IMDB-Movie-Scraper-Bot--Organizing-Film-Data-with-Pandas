@@ -2,10 +2,15 @@
 import argparse
 from collections import Counter
 import csv
+from contextlib import closing
+import gzip
+import sqlite3
+from tempfile import TemporaryDirectory
 import json
 import math
+import time
 from pathlib import Path
-from movie_data import process, fingerprint, OUTPUT
+from movie_data import process, fingerprint, OUTPUT, BASICS, RATINGS
 from movie_summary import summarise
 from movie_report import create_report
 
@@ -13,6 +18,60 @@ from movie_report import create_report
 def require(condition, name):
     if not condition:
         raise ValueError(f"Snapshot reconciliation failed: {name}")
+
+
+def source_records(path, header):
+    opener = gzip.open if Path(path).suffix == ".gz" else open
+    with opener(path, "rt", encoding="utf-8", newline="") as stream:
+        reader = csv.reader(stream, delimiter="\t", quoting=csv.QUOTE_NONE)
+        require(tuple(next(reader, ())) == header, "source columns")
+        for row in reader:
+            require(len(row) == len(header), "source record width")
+            yield row
+
+
+def verify_source_join(basics, ratings, csv_path, audit):
+    """Independently reconstruct each exported title and rating from source rows."""
+    with TemporaryDirectory() as temp, closing(sqlite3.connect(Path(temp) / "verify.sqlite")) as db:
+        db.execute("CREATE TABLE source_ratings (id TEXT PRIMARY KEY, score REAL, votes INTEGER)")
+        db.executemany("INSERT INTO source_ratings VALUES (?, ?, ?)",
+                       ((row[0], float(row[1]), int(row[2]))
+                        for row in source_records(ratings, RATINGS)))
+        require(db.execute("SELECT COUNT(*) FROM source_ratings").fetchone()[0] ==
+                audit["rating_rows"], "source rating count")
+        eligible = total = non_movies = adults = 0
+        with Path(csv_path).open(encoding="utf-8", newline="") as stream:
+            output = csv.reader(stream)
+            require(tuple(next(output, ())) == OUTPUT, "export columns")
+            for row in source_records(basics, BASICS):
+                total += 1
+                if row[1] != "movie":
+                    non_movies += 1
+                    continue
+                if row[4] == "1":
+                    adults += 1
+                    continue
+                eligible += 1
+                actual = next(output, None)
+                require(actual is not None and len(actual) == len(OUTPUT), "missing or malformed export row")
+                missing = "\\N"
+                expected = [row[0], row[2], "" if row[3] in ("", missing) else row[3],
+                            "" if row[5] == missing else str(int(row[5])),
+                            "" if row[7] == missing else str(int(row[7])),
+                            "" if row[8] in ("", missing) else row[8]]
+                require(actual[:6] == expected, "export title fields or order")
+                rating = db.execute("SELECT score, votes FROM source_ratings WHERE id=?",
+                                    (row[0],)).fetchone()
+                if rating is None:
+                    require(actual[6:] == ["", ""], "unexpected exported rating")
+                else:
+                    require(bool(actual[6]) and bool(actual[7]) and
+                            float(actual[6]) == rating[0] and int(actual[7]) == rating[1],
+                            "export rating or votes")
+            require(next(output, None) is None, "extra exported row")
+        require((total, eligible, non_movies, adults) ==
+                (audit["title_rows"], audit["movie_rows"], audit["non_movie_rows"],
+                 audit["excluded_adult_movies"]), "source title partition")
 
 
 def reconcile(basics, ratings, csv_path, audit, summary):
@@ -82,26 +141,35 @@ def reconcile(basics, ratings, csv_path, audit, summary):
                 for genre, counts in summary["genre_coverage"].items()), "cohort coverage")
     require(sum(c["films"] for c in summary["decade_coverage"].values()) == total,
             "decade coverage")
+    verify_source_join(basics, ratings, csv_path, audit)
+    require(audit["basics_sha256"] == fingerprint(basics), "title source changed during verification")
+    require(audit["ratings_sha256"] == fingerprint(ratings), "rating source changed during verification")
 
 
-def validate(basics, ratings, output, min_votes=100):
+def validate(basics, ratings, output, min_votes=100, *, synthetic=False):
     """Create a private snapshot and verify its internal reconciliation."""
     output = Path(output)
     if output.exists():
         raise FileExistsError("Choose a new private output directory")
     if isinstance(min_votes, bool) or not isinstance(min_votes, int) or min_votes < 1:
         raise ValueError("Minimum votes must be positive")
+    started = time.perf_counter()
     audit = process(basics, ratings, output)
     summary = summarise(output / "movies.csv", min_votes)
     reconcile(basics, ratings, output / "movies.csv", audit, summary)
     with (output / "summary.json").open("x", encoding="utf-8") as stream:
         json.dump(summary, stream, indent=2)
         stream.write("\n")
-    create_report(summary, output / "report.html")
+    create_report(summary, output / "report.html", synthetic=synthetic)
     with (output / "validation.json").open("x", encoding="utf-8") as stream:
         json.dump({"status": "pass", "checks": "source fingerprints, row and rating partitions, "
-                   "missing fields, genre and year counts, rating distribution, sample moments "
-                   "and cohort coverage", "source": "user-supplied local files"}, stream, indent=2)
+                   "source-to-export field and rating matches, missing fields, genre and year counts, rating distribution, sample moments "
+                   "and cohort coverage",
+                   "source": "invented fixtures" if synthetic else "user-supplied local files",
+                   "validator_sha256": fingerprint(Path(__file__)),
+                   "implementation_sha256": {name: fingerprint(Path(__file__).with_name(name))
+                                             for name in ("movie_data.py", "movie_summary.py", "movie_report.py")},
+                   "elapsed_seconds": round(time.perf_counter() - started, 2)}, stream, indent=2)
         stream.write("\n")
 
 

@@ -6,7 +6,9 @@ This project uses IMDb title and rating data to analyse films by genre, release 
 
 ![Film catalogue overview using simulated film records](docs/screenshots/desktop.jpg)
 
-[Genre comparisons](docs/screenshots/genres.jpg), [ratings analysis](docs/screenshots/ratings.jpg) and [mobile view](docs/screenshots/mobile.jpg).
+[Genres](docs/screenshots/genres.jpg) · [Decade cohorts](docs/screenshots/cohorts.jpg) · [Ratings](docs/screenshots/ratings.jpg) · [Data quality](docs/screenshots/quality.jpg)
+
+Mobile: [Overview](docs/screenshots/mobile.jpg) · [Genres](docs/screenshots/genres_mobile.jpg) · [Cohorts](docs/screenshots/cohorts_mobile.jpg) · [Ratings](docs/screenshots/ratings_mobile.jpg).
 
 The screenshots use 2,400 simulated films. To generate the same example, run the following command and open the resulting HTML file in your browser.
 
@@ -55,7 +57,15 @@ Run the complete pipeline with:
 python validate_snapshot.py --basics local_data/title.basics.tsv.gz --ratings local_data/title.ratings.tsv.gz --output local_results/verified --min-votes 100
 ```
 
-The command joins the files, calculates the statistics, generates the report and checks the exported data against the source fingerprints and recorded totals.
+The command joins the files, calculates the statistics, generates the report and independently checks every exported title and rating against the source records. It also reconciles the totals and verifies the input fingerprints. The validation receipt records code fingerprints and elapsed time without including film records or rating results. A failed check cannot produce a passing receipt.
+
+For an authorised personal, non-commercial run, the optional download utility retrieves the official files and runs the same checks:
+
+```bash
+python run_local_validation.py --accept-imdb-terms
+```
+
+Read IMDb's conditions of use before running this command. Allow sufficient disk space for the compressed files, temporary SQLite indexes and exported table. Existing local inputs are reused; use a new `--output` directory for each snapshot. Keep all real-data outputs private and retain the source acknowledgment in the generated report. Public CI uses simulated records only.
 
 | Output | Contents |
 | --- | --- |
@@ -83,7 +93,7 @@ python -m pytest -q
 python scale_check.py
 ```
 
-The [GitHub Actions test run](https://github.com/LeonardLeo/IMDb-Movie-Metadata-Analysis/actions/runs/47874668144) passed 29 automated tests and the browser checks. The scale test processed 100,000 simulated title records and 50,000 simulated ratings in 18.68 seconds on the workflow runner. Peak traced Python allocations were 1.86 MiB, excluding memory allocated internally by SQLite.
+The [GitHub Actions test run](https://github.com/LeonardLeo/IMDb-Movie-Metadata-Analysis/actions/runs/47875226950) passed 31 automated tests. The scale test processed 100,000 simulated title records and 50,000 simulated ratings in 13.61 seconds on the workflow runner. Peak traced Python allocations were 1.86 MiB, excluding memory allocated internally by SQLite.
 
 The tests cover invalid inputs, duplicate records, join totals, statistical calculations, report controls and mobile layouts. Real-data analysis requires a locally supplied dataset.
 
