@@ -80,4 +80,4 @@ python scale_check.py
 
 The tests cover the join, invalid inputs, duplicate identifiers, summary calculations and report generation. The [pipeline test run](https://github.com/LeonardLeo/IMDb-Movie-Metadata-Analysis/actions/runs/47903977965) passed 40 tests, the scale check and desktop and mobile browser checks using invented records. Real-data results require an authorised local copy of the IMDb datasets.
 
-The [original scraping script](webscraping_bot/imdb_scraping_bot.py) is retained as a historical example. Use the dataset pipeline above for current analysis.
+The [web scraping example](webscraping_bot/imdb_scraping_bot.py) is separate from the title metadata pipeline described above.
