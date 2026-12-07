@@ -20,7 +20,7 @@ with TemporaryDirectory() as tmp:
         assert "2,400" in page.locator("body").inner_text()
         assert page.get_by_role("heading",name="Data completeness").is_hidden()
         for name,w,h,view in [("desktop",1280,900,"Overview"),("mobile",390,844,"Overview"),
-                              ("genres",1280,900,"Genres"),("ratings",1280,900,"Ratings"),("quality",390,844,"Data quality")]:
+                              ("genres",1280,900,"Genres"),("genres_mobile",390,844,"Genres"),("cohorts",1280,900,"Cohorts"),("cohorts_mobile",390,844,"Cohorts"),("ratings",1280,900,"Ratings"),("ratings_mobile",390,844,"Ratings"),("quality",390,844,"Data quality")]:
             page.set_viewport_size({"width":w,"height":h})
             page.get_by_role("button",name=view,exact=True).click()
             assert page.evaluate("document.documentElement.scrollWidth<=document.documentElement.clientWidth+2")
@@ -52,14 +52,22 @@ with TemporaryDirectory() as tmp:
                 assert page.locator("#genre-count").inner_text()=="0 of 18 genres"
                 page.get_by_label("Minimum eligible films").fill("0")
                 page.get_by_label("Order by").select_option("1")
+            if view == "Cohorts":
                 cohort = page.get_by_role("region",name="Genre by decade")
                 page.locator("#cohort-genre").select_option("Drama")
+                plot=page.get_by_role("region",name="Mean rating across decades")
+                assert plot.is_visible()
+                assert plot.locator(".cohort-point:not([hidden])").count() > 0
+                assert set(plot.locator(".cohort-point:not([hidden])").evaluate_all("(points) => points.map(p => p.dataset.genre)")) == {"Drama"}
                 assert cohort.locator("tbody tr:not([hidden])").count() > 0
                 assert set(cohort.locator("tbody tr:not([hidden]) th").all_text_contents()) == {"Drama"}
                 page.locator("#cohort-min").fill("999999")
                 assert page.get_by_text("No cohorts match these filters.").is_visible()
                 page.locator("#cohort-min").fill("1")
                 page.locator("#cohort-genre").select_option("")
+                assert plot.is_hidden()
+                page.locator("#cohort-genre").select_option("Drama")
+                assert plot.is_visible()
             if view == "Ratings":
                 assert page.get_by_role("region",name="Vote threshold sensitivity").is_visible()
                 assert page.locator(".retention .bar").count()==5

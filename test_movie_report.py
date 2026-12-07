@@ -105,3 +105,11 @@ def test_source_acknowledgment_distinguishes_private_and_invented_reports(tmp_pa
     demo_text = demonstration.read_text(encoding="utf-8")
     assert notice not in demo_text
     assert "All film records in this demonstration are invented." in demo_text
+
+
+def test_cohort_plot_uses_full_rating_axis():
+    from movie_report import cohort_plot
+    text = cohort_plot([{"genre": "Drama", "decade": "2000", "films": 5, "mean": 1.0},
+                        {"genre": "Drama", "decade": "2010", "films": 7, "mean": 10.0}])
+    assert "left:0.000%" in text and "left:100.000%" in text
+    assert 'data-count="5"' in text and 'data-count="7"' in text
