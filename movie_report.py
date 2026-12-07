@@ -160,7 +160,7 @@ def create_report(summary, path, *, synthetic=False):
 @media(max-width:720px){{#views{{grid-template-columns:repeat(5,minmax(0,1fr))}}#views button{{font-size:11px;min-width:0;padding:10px 2px;overflow-wrap:anywhere}}#genre-tools,#cohort-tools{{display:grid;grid-template-columns:minmax(90px,auto) minmax(0,1fr);gap:8px;align-items:center}}#genre-tools input,#genre-tools select,#cohort-tools input,#cohort-tools select{{width:100%;min-width:0}}#genre-tools label,#cohort-tools label{{font-size:12px}}#genre-count,#cohort-count{{grid-column:1/-1}}[aria-label="All genre comparisons"] table,[aria-label="Genre by decade"] table{{table-layout:fixed;width:100%}}[aria-label="All genre comparisons"] th,[aria-label="All genre comparisons"] td,[aria-label="Genre by decade"] th,[aria-label="Genre by decade"] td{{white-space:normal;overflow-wrap:anywhere;font-size:11px;padding:9px 3px;vertical-align:top}}[aria-label="All genre comparisons"] th:first-child{{width:22%}}[aria-label="Genre by decade"] th:first-child{{width:24%}}}}@media(max-width:350px){{#views{{grid-template-columns:repeat(3,minmax(0,1fr))}}}}
 
 /* Catalogue index: reference-led composition, not a dashboard skin. */
-:root{{--ink:#252925;--secondary:#575f57;--paper:#fdfcf8;--rule:#d5d8ce;--accent:#9b3c32;--chart:#476453;--pale:#e9ece3}}
+:root{{--ink:#252a33;--secondary:#565d69;--paper:#fcfcfa;--rule:#d6d9df;--accent:#835b2b;--chart:#536c91;--pale:#e8ecf1}}
 body{{background:var(--paper);color:var(--ink);font:15px/1.55 system-ui,sans-serif}}
 main{{max-width:1320px;padding:0 40px 32px}}
 header{{border:0;border-bottom:1px solid var(--ink);padding:22px 0;align-items:start}}
@@ -194,12 +194,12 @@ section{{border:0;border-top:1px solid var(--rule);padding:19px 0 0;min-width:0}
 .column-track{{background:repeating-linear-gradient(to top,var(--rule) 0,var(--rule) 1px,transparent 1px,transparent 28px);border-color:var(--rule)}}
 .column strong{{font:600 12px ui-monospace,monospace}}.column span{{color:var(--secondary)}}
 .bar strong{{font:600 12px ui-monospace,monospace}}.bar{{margin:9px 0}}
-thead th{{background:#f0f1eb;color:var(--secondary)}}th,td,.table-wrap{{border-color:var(--rule)}}
+thead th{{background:#eef0f3;color:var(--secondary)}}th,td,.table-wrap{{border-color:var(--rule)}}
 .cohort-axis{{background:var(--paper);color:var(--secondary)}}.cohort-point>strong{{color:var(--accent)}}
 .cohort-track{{background:repeating-linear-gradient(to right,var(--rule) 0,var(--rule) 1px,transparent 1px,transparent calc(100% / 3));border-color:var(--rule)}}
 .cohort-track i{{background:var(--accent);border-color:var(--paper);box-shadow:0 0 0 1px var(--accent)}}
 .statline strong{{font:650 25px system-ui,sans-serif;color:var(--ink)}}
-#genre-search,#genre-sort,#genre-min,#cohort-tools select,#cohort-tools input{{border:1px solid #a9afa2;background:var(--paper);color:var(--ink)}}
+#genre-search,#genre-sort,#genre-min,#cohort-tools select,#cohort-tools input{{border:1px solid #a9b0bb;background:var(--paper);color:var(--ink)}}
 :focus-visible{{outline-color:var(--accent)}}
 footer{{border-color:var(--rule);color:var(--secondary)}}
 @media(max-width:900px){{main{{padding:0 24px 24px}}.archive-feature{{grid-template-columns:minmax(0,1.6fr) minmax(180px,.8fr);gap:22px}}.archive-feature>aside{{padding-left:18px}}.layout{{gap:22px}}}}
