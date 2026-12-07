@@ -69,6 +69,16 @@ python movie_summary.py local_results/movies.csv --min-votes 100 --output local_
 
 Use a separate output directory for each dataset snapshot. Existing output files are not overwritten.
 
+## Validate a local snapshot
+
+For a personal, non-commercial run with authorised source files, the validation command checks the complete pipeline and writes the report and reconciliation result into a new private directory:
+
+```bash
+python validate_snapshot.py --basics local_data/title.basics.tsv.gz --ratings local_data/title.ratings.tsv.gz --output local_results/verified --min-votes 100
+```
+
+The validation rereads the exported CSV, compares its counts, rating statistics and coverage against the audit and summary, and checks the original file fingerprints again. A failed check does not produce a passing validation record. Do not upload the private output directory or run this command with real IMDb data in public CI.
+
 ## Local visual report
 
 After creating the movie table, generate a standalone HTML report for private use:
@@ -94,5 +104,6 @@ IMDb ratings reflect the users who chose to vote, rather than the entire cinema 
 - `movie_report.py`: standalone private HTML report.
 - `demo_report.py`: reproducible demonstration using invented film records.
 - `test_movie_data.py` and `test_movie_report.py`: tests using invented film records.
+- `validate_snapshot.py`: local end-to-end snapshot reconciliation.
 - `browser_check.py` and `scale_check.py`: layout and pipeline scale checks.
 - `requirements-dev.txt`: test dependencies.
