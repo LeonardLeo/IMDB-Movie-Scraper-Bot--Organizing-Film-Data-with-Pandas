@@ -20,11 +20,14 @@ with TemporaryDirectory() as tmp:
         assert "2,400" in page.locator("body").inner_text()
         assert page.get_by_role("heading",name="Data completeness").is_hidden()
         for name,w,h,view in [("desktop",1280,900,"Overview"),("mobile",390,844,"Overview"),
-                              ("genres",1280,900,"Genres"),("genres_mobile",390,844,"Genres"),("cohorts",1280,900,"Cohorts"),("cohorts_mobile",390,844,"Cohorts"),("ratings",1280,900,"Ratings"),("ratings_mobile",390,844,"Ratings"),("quality",390,844,"Data quality")]:
+                              ("genres",1280,900,"Genres"),("genres_mobile",390,844,"Genres"),("cohorts",1280,900,"Cohorts"),("cohorts_mobile",390,844,"Cohorts"),("ratings",1280,900,"Ratings"),("ratings_mobile",390,844,"Ratings"),("quality",1280,900,"Data quality"),("quality_mobile",390,844,"Data quality")]:
             page.set_viewport_size({"width":w,"height":h})
             page.get_by_role("button",name=view,exact=True).click()
             assert page.evaluate("document.documentElement.scrollWidth<=document.documentElement.clientWidth+2")
             if view == "Overview":
+                assert page.get_by_role("img",name="Annual releases in the local snapshot").is_visible()
+                assert page.locator(".year-chart .year-point").count()>0
+                assert page.locator(".year-chart").evaluate("(el) => el.scrollWidth <= el.clientWidth + 2")
                 assert page.get_by_role("region",name="Release counts by decade").is_visible()
                 region = page.get_by_role("region",name="Release counts by decade")
                 if w <= 720:

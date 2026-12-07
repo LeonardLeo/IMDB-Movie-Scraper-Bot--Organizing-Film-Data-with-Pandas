@@ -1,7 +1,7 @@
 name: Test local metadata processing with invented fixtures
 on:
   push:
-    branches: [main, portfolio/movie-data-pipeline]
+    branches: [main, 'portfolio/**']
   pull_request:
 permissions:
   contents: read
