@@ -18,7 +18,9 @@ The screenshots below show the generated report with invented film records.
 
 ![Overview with film counts, release history, genre composition and runtime distribution](docs/screenshots/desktop.jpg)
 
-[Genre comparison](docs/screenshots/genres.jpg) · [Rating threshold sensitivity](docs/screenshots/ratings.jpg) · [Mobile overview](docs/screenshots/mobile.jpg)
+[Genre comparison](docs/screenshots/genres.jpg) · [Genre ratings across decades](docs/screenshots/cohorts.jpg) · [Rating threshold and distribution](docs/screenshots/ratings.jpg) · [Data quality](docs/screenshots/quality.jpg)
+
+Mobile: [Overview](docs/screenshots/mobile.jpg) · [Genres](docs/screenshots/genres_mobile.jpg) · [Cohorts](docs/screenshots/cohorts_mobile.jpg) · [Ratings](docs/screenshots/ratings_mobile.jpg)
 
 ## Data
 
@@ -93,7 +95,7 @@ The original scraping bot is retained as historical source material; the maintai
 
 ## Tests and limitations
 
-The automated tests use invented film records to check data joining, missing ratings, duplicate IDs, invalid ratings, output protection, genre overlap and the minimum vote threshold. The scale check (`python scale_check.py`) exercises the entire compressed-file pipeline, SQLite join, summary and HTML report on 100,000 invented title records. The [recorded scale check](https://github.com/LeonardLeo/IMDb-Movie-Metadata-Analysis/actions/runs/47869337927) passed 18 tests and processed 100,000 invented title records plus 50,000 invented rating records in 11.16 seconds on its workflow runner. Traced peak Python allocations were 1.86 MiB; that measurement excludes native SQLite memory and does not represent total process memory. The included test fixtures are invented; catalogue findings require running the scripts on an authorised local dataset.
+The automated tests use invented film records to check data joining, missing ratings, duplicate IDs, invalid ratings, output protection, genre overlap and the minimum vote threshold. The scale check (`python scale_check.py`) exercises the entire compressed-file pipeline, SQLite join, summary and HTML report on 100,000 invented title records. The [recorded test and scale check](https://github.com/LeonardLeo/IMDb-Movie-Metadata-Analysis/actions/runs/47875226950) passed 31 tests and processed 100,000 invented title records plus 50,000 invented rating records in 13.61 seconds on its workflow runner. Traced peak Python allocations were 1.86 MiB; that measurement excludes native SQLite memory and does not represent total process memory. The included test fixtures are invented; catalogue findings require running the scripts on an authorised local dataset.
 
 IMDb ratings reflect the users who chose to vote, rather than the entire cinema audience. Neither input file contains box office earnings or age certificates.
 
