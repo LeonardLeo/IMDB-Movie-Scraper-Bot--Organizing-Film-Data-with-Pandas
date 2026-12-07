@@ -23,7 +23,7 @@ The processing script checks the file headers, title identifiers, duplicate rati
 
 ## Analysis
 
-The summary script counts releases by year and genre, and calculates mean film ratings for each genre. A film can belong to several genres, so the genre counts will not necessarily add up to the number of films.
+The summary script counts releases by year and genre, calculates mean film ratings for each genre, tracks rating eligibility by decade and genre, groups runtimes into five bands and records missing fields. A film can belong to several genres, so the genre counts will not necessarily add up to the number of films.
 
 By default, a film must have at least 100 votes to be included in the rating comparison. This avoids comparing films rated by only a handful of users on the same basis as more widely rated films. The minimum can be changed when running the analysis. Each film contributes equally to its genre's average, regardless of how many votes it has received. The summary validates record widths, title identifiers, nonnegative years and runtimes, and matching rating/vote fields before calculating results. Ratings outside the 1–10 range or nonpositive vote counts are rejected.
 
@@ -59,13 +59,13 @@ After creating the movie table, generate a standalone HTML report for private us
 python movie_report.py local_results/movies.csv --min-votes 100 --output local_results/report.html
 ```
 
-The report contains release counts by decade, genre counts, rating coverage and a genre comparison table. It needs no browser-side network access. All text labels are escaped and existing report files are protected from overwrite. Keep the derived HTML report private under the source conditions.
+The report shows releases by decade, genre composition, rating coverage by genre and decade, runtime bands and missing-data counts. All genres are available in a bounded, keyboard-scrollable comparison table; the overview chart shows the ten most frequent genres. It needs no browser-side network access. All text labels are escaped and existing report files are protected from overwrite. Keep the derived HTML report private under the source conditions.
 
 The original scraping bot is retained as historical source material; the maintained workflow uses only authorised local files and does not run the legacy scraper.
 
 ## Tests and limitations
 
-The automated tests use invented film records to check data joining, missing ratings, duplicate IDs, invalid ratings, output protection, genre overlap and the minimum vote threshold. The scale check (`python scale_check.py`) exercises the entire compressed-file pipeline, SQLite join, summary and HTML report on 100,000 invented title records. The [recorded scale check](https://github.com/LeonardLeo/IMDb-Movie-Metadata-Analysis/actions/runs/47708263324) passed 15 tests and processed 100,000 invented title records plus 50,000 invented rating records in 11.82 seconds on its workflow runner. Traced peak Python allocations were 1.86 MiB; that measurement excludes native SQLite memory and does not represent total process memory. The full workflow has not yet been verified on authorised real movie data, so no empirical movie findings are reported here.
+The automated tests use invented film records to check data joining, missing ratings, duplicate IDs, invalid ratings, output protection, genre overlap and the minimum vote threshold. The scale check (`python scale_check.py`) exercises the entire compressed-file pipeline, SQLite join, summary and HTML report on 100,000 invented title records. The [recorded scale check](https://github.com/LeonardLeo/IMDb-Movie-Metadata-Analysis/actions/runs/47708263324) passed 15 tests and processed 100,000 invented title records plus 50,000 invented rating records in 11.82 seconds on its workflow runner. Traced peak Python allocations were 1.86 MiB; that measurement excludes native SQLite memory and does not represent total process memory. The included test fixtures are invented; catalogue findings require running the scripts on an authorised local dataset.
 
 IMDb ratings reflect the users who chose to vote, rather than the entire cinema audience. Neither input file contains box office earnings or age certificates.
 
@@ -73,5 +73,7 @@ IMDb ratings reflect the users who chose to vote, rather than the entire cinema 
 
 - `movie_data.py`: reads, validates and joins the files.
 - `movie_summary.py`: calculates release counts and rating comparisons.
-- `test_movie_data.py`: tests using invented film records.
+- `movie_report.py`: standalone private HTML report.
+- `test_movie_data.py` and `test_movie_report.py`: tests using invented film records.
+- `browser_check.py` and `scale_check.py`: layout and pipeline scale checks.
 - `requirements-dev.txt`: test dependencies.

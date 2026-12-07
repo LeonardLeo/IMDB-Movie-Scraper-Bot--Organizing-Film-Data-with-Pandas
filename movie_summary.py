@@ -15,6 +15,10 @@ def summarise(path, min_votes=100):
     years, genres = Counter(), Counter()
     ratings = defaultdict(lambda: [0, 0.0])
     total = rated = eligible = 0
+    genre_coverage = defaultdict(lambda: [0, 0, 0])
+    decade_coverage = defaultdict(lambda: [0, 0, 0])
+    runtime_bands = Counter()
+    missing_year = missing_runtime = missing_genres = 0
     with Path(path).open(encoding="utf-8", newline="") as stream:
         reader = csv.DictReader(stream)
         if tuple(reader.fieldnames or ()) != OUTPUT:
@@ -25,15 +29,29 @@ def summarise(path, min_votes=100):
             if not re.fullmatch(r"tt\d+", row["id"]) or not row["title"]:
                 raise ValueError(f"Invalid movie identifier or title on line {reader.line_num}")
             total += 1
+            decade = "Unknown"
             if row["year"]:
                 year = int(row["year"])
                 if year < 0:
                     raise ValueError("Negative release year")
                 years[year] += 1
-            if row["runtime_minutes"] and int(row["runtime_minutes"]) < 0:
-                raise ValueError("Negative runtime")
-            labels = set(row["genres"].split(",")) - {""}
+                decade = str(year // 10 * 10)
+            else:
+                missing_year += 1
+            decade_coverage[decade][0] += 1
+            if row["runtime_minutes"]:
+                runtime = int(row["runtime_minutes"])
+                if runtime < 0:
+                    raise ValueError("Negative runtime")
+                band = "Under 60" if runtime < 60 else "60–89" if runtime < 90 else "90–119" if runtime < 120 else "120–149" if runtime < 150 else "150+"
+                runtime_bands[band] += 1
+            else:
+                missing_runtime += 1
+            labels = {g.strip() for g in row["genres"].split(",") if g.strip()}
+            missing_genres += not labels
             genres.update(labels)
+            for genre in labels:
+                genre_coverage[genre][0] += 1
             if bool(row["rating"]) != bool(row["votes"]):
                 raise ValueError("Rating and vote count must occur together")
             if not row["rating"]:
@@ -42,10 +60,15 @@ def summarise(path, min_votes=100):
             if not math.isfinite(score) or not 1 <= score <= 10 or votes <= 0:
                 raise ValueError("Invalid rating or vote count")
             rated += 1
+            decade_coverage[decade][1] += 1
+            for genre in labels:
+                genre_coverage[genre][1] += 1
             if votes < min_votes:
                 continue
             eligible += 1
+            decade_coverage[decade][2] += 1
             for genre in labels:
+                genre_coverage[genre][2] += 1
                 ratings[genre][0] += 1
                 ratings[genre][1] += score
     return {
@@ -54,6 +77,10 @@ def summarise(path, min_votes=100):
         "movies_meeting_threshold": eligible,
         "releases_by_year": dict(sorted(years.items())),
         "genre_counts": dict(sorted(genres.items())),
+        "missing_fields": {"year": missing_year, "runtime": missing_runtime, "genres": missing_genres},
+        "runtime_bands": {band: runtime_bands[band] for band in ("Under 60", "60–89", "90–119", "120–149", "150+")},
+        "genre_coverage": {g: dict(zip(("films", "rated", "eligible"), c)) for g, c in sorted(genre_coverage.items())},
+        "decade_coverage": {d: dict(zip(("films", "rated", "eligible"), c)) for d, c in sorted(decade_coverage.items(), key=lambda item: (item[0] == "Unknown", int(item[0]) if item[0] != "Unknown" else 0))},
         "genre_ratings": {
             genre: {"movies": count, "mean_rating": round(value / count, 3)}
             for genre, (count, value) in sorted(ratings.items())

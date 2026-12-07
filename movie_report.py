@@ -1,35 +1,81 @@
 """Build a private, self-contained HTML report from a local film summary."""
-import argparse,json,html,math
+import argparse
+import html
 from pathlib import Path
 from movie_summary import summarise
 
-def escape(value):return html.escape(str(value),quote=True)
 
-def bars(items,maximum=None,fmt=str):
-    if not items:return '<p class="muted">No eligible observations.</p>'
-    maximum=maximum or max(v for _,v in items) or 1
-    return '<div class="bars">'+''.join(
-        f'<div class="bar"><span>{escape(k)}</span><div class="track"><i style="width:{max(0,min(100,100*v/maximum)):.2f}%"></i></div><strong>{escape(fmt(v))}</strong></div>'
-        for k,v in items)+'</div>'
+def escape(value):
+    return html.escape(str(value), quote=True)
 
-def create_report(summary,path):
-    genres=sorted(summary["genre_counts"].items(),key=lambda a:(-a[1],a[0]))[:12]
-    decades={}
-    for year,n in summary["releases_by_year"].items():
-        d=int(year)//10*10
-        decades[d]=decades.get(d,0)+n
-    rated=sorted(summary["genre_ratings"].items(),key=lambda a:(-a[1]["movies"],a[0]))[:12]
-    total=summary["movies"]; coverage=summary["rated_movies"]/total if total else 0
-    rows=''.join(f'<tr><td>{escape(k)}</td><td>{v["movies"]:,}</td><td>{v["mean_rating"]:.3f}</td></tr>' for k,v in rated)
-    document=f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Film catalogue analysis</title><style>
-    *{{box-sizing:border-box}}body{{margin:0;background:#f5f4ef;color:#223b35;font:15px/1.55 Arial,sans-serif}}main{{max-width:1100px;margin:auto;padding:32px}}header{{background:#213e35;color:white;padding:30px;border-radius:14px;margin-bottom:18px}}h1{{font:normal 38px Georgia,serif;margin:8px 0}}h2{{font-size:20px;margin:0 0 14px}}.eyebrow{{font-size:11px;letter-spacing:.14em;font-weight:bold}}.metrics,.layout{{display:grid;gap:14px;grid-template-columns:repeat(3,minmax(0,1fr))}}.layout{{grid-template-columns:repeat(2,minmax(0,1fr));margin:16px 0}}section,.metric{{background:white;border:1px solid #dde4dc;padding:20px;border-radius:12px;min-width:0}}.metric strong{{font-size:30px;display:block}}.muted{{font-size:13px;color:#60746a}}.bar{{display:grid;grid-template-columns:minmax(90px,1fr) minmax(40px,2fr) 62px;gap:8px;align-items:center;margin:10px 0;font-size:12px}}.bar span{{overflow-wrap:anywhere}}.bar strong{{text-align:right}}.track{{background:#e2e9e1;height:16px;border-radius:3px}}.track i{{display:block;background:#2d7966;height:100%;border-radius:3px}}table{{border-collapse:collapse;width:100%;font-size:14px}}th,td{{padding:10px;text-align:left;border-bottom:1px solid #e2e9e1}}th{{background:#eef2ed}}footer{{margin:20px 0;color:#60746a;font-size:12px}}@media(max-width:700px){{main{{padding:13px}}.metrics,.layout{{grid-template-columns:1fr}}header{{padding:23px}}h1{{font-size:30px}}}}
-    </style></head><body><main><header><span class="eyebrow">LOCAL ANALYTICAL REPORT</span><h1>Film catalogue analysis</h1><p>Release patterns, genre coverage and rating comparisons from a locally supplied snapshot.</p></header>
-    <div class="metrics"><div class="metric"><span class="muted">Films</span><strong>{total:,}</strong></div><div class="metric"><span class="muted">Rating coverage</span><strong>{coverage:.1%}</strong></div><div class="metric"><span class="muted">At least {summary["minimum_votes"]:,} votes</span><strong>{summary["movies_meeting_threshold"]:,}</strong></div></div>
-    <div class="layout"><section><h2>Releases by decade</h2>{bars(sorted(decades.items()),fmt=lambda v:f'{v:,}')}<p class="muted">Unknown release years are excluded.</p></section><section><h2>Most common genres</h2>{bars(genres,fmt=lambda v:f'{v:,}')}<p class="muted">A title may belong to several genres.</p></section></div>
-    <section><h2>Ratings by genre</h2><p class="muted">Up to twelve genres ordered by eligible film count. Means weight each title equally.</p><table><thead><tr><th>Genre</th><th>Eligible films</th><th>Mean rating / 10</th></tr></thead><tbody>{rows or '<tr><td colspan="3">No eligible observations.</td></tr>'}</tbody></table></section>
-    <footer>Private, local use only. Ratings represent participating voters, not all viewers. Do not redistribute IMDb-derived outputs.</footer></main></body></html>"""
-    with Path(path).open("x",encoding="utf-8") as f:f.write(document)
 
-if __name__=="__main__":
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument("movies",type=Path);p.add_argument("--min-votes",type=int,default=100);p.add_argument("--output",type=Path,required=True);a=p.parse_args()
-    create_report(summarise(a.movies,a.min_votes),a.output)
+def percentage(n, d):
+    return f"{n/d:.1%}" if d else "—"
+
+
+def bars(items):
+    if not items:
+        return '<p class="muted">No eligible observations.</p>'
+    maximum = max(v for _, v in items) or 1
+    return '<div class="bars">' + ''.join(
+        f'<div class="bar"><span>{escape(k)}</span><div class="track" aria-hidden="true"><i style="width:{100*v/maximum:.2f}%"></i></div><strong>{v:,}</strong></div>'
+        for k, v in items
+    ) + '</div>'
+
+
+def table(headers, rows, caption):
+    head = ''.join(f'<th scope="col">{escape(h)}</th>' for h in headers)
+    body = ''.join('<tr><th scope="row">' + escape(r[0]) + '</th>' +
+                   ''.join(f'<td>{escape(v)}</td>' for v in r[1:]) + '</tr>' for r in rows)
+    if not body:
+        body = f'<tr><td colspan="{len(headers)}">No eligible observations.</td></tr>'
+    return f'<div class="table-wrap" role="region" tabindex="0" aria-label="{escape(caption)}"><table><caption class="sr">{escape(caption)}</caption><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></div>'
+
+
+def create_report(summary, path):
+    total = summary["movies"]
+    rated = summary["rated_movies"]
+    eligible = summary["movies_meeting_threshold"]
+    threshold = summary["minimum_votes"]
+    genre_counts = sorted(summary["genre_counts"].items(), key=lambda a: (-a[1], a[0]))
+    decades = {}
+    for year, n in summary["releases_by_year"].items():
+        d = int(year)//10*10
+        decades[d] = decades.get(d, 0) + n
+    coverage = summary.get("genre_coverage", {})
+    ratings = summary["genre_ratings"]
+    genre_rows = []
+    for genre, count in genre_counts:
+        score = ratings.get(genre, {})
+        c = coverage.get(genre)
+        genre_rows.append((genre, f"{count:,}", percentage(c["rated"], count) if c else "—",
+                           f'{score.get("movies", 0):,}', f'{score["mean_rating"]:.3f}' if score else "—"))
+    decade_rows = [(d, f'{v["films"]:,}', percentage(v["rated"], v["films"]),
+                    f'{v["eligible"]:,}') for d, v in summary.get("decade_coverage", {}).items()]
+    missing = summary.get("missing_fields", {})
+    missing_rows = [(k.capitalize(), f"{v:,}", percentage(v, total)) for k, v in missing.items()]
+    genre_table = table(("Genre", "Films", "Rated", "Eligible", "Mean / 10"), genre_rows, "All genre comparisons")
+    decade_table = table(("Decade", "Films", "Rated", "Eligible"), decade_rows, "Release and rating coverage by decade")
+    missing_table = table(("Field", "Missing", "Share"), missing_rows, "Missing data")
+    document = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Film catalogue analysis</title>
+<style>
+*{{box-sizing:border-box}}body{{margin:0;background:#f8f6f1;color:#24252a;font:15px/1.5 system-ui, sans-serif}}main{{max-width:1180px;margin:auto;padding:38px 38px 26px}}header{{border-top:5px solid #283654;border-bottom:1px solid #c8c5bd;padding:18px 0 24px;display:flex;justify-content:space-between;gap:24px;align-items:end}}h1{{font:normal clamp(34px,5vw,59px)/1.06 Georgia,serif;letter-spacing:-.035em;margin:8px 0 10px}}h2{{font:normal 24px/1.2 Georgia,serif;margin:0 0 8px}}p{{margin:8px 0}}.eyebrow{{font-size:11px;letter-spacing:.13em;font-weight:700;text-transform:uppercase;color:#50576a}}.stamp{{color:#50576a;font-size:12px;white-space:nowrap}}.muted{{font-size:13px;color:#555761}}.metrics{{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid #c8c5bd}}.metric{{padding:22px 18px 20px 0;min-width:0}}.metric+.metric{{border-left:1px solid #c8c5bd;padding-left:24px}}.metric strong{{font:normal clamp(26px,4vw,40px)/1.2 Georgia,serif;display:block;font-variant-numeric:tabular-nums}}.layout{{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin:30px 0}}section{{min-width:0;border-top:2px solid #283654;padding-top:15px}}.bar{{display:grid;grid-template-columns:minmax(78px,1fr) minmax(35px,2fr) minmax(48px,auto);gap:8px;align-items:center;margin:8px 0;font-size:13px}}.bar span{{overflow-wrap:anywhere}}.bar strong{{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}}.track{{background:#e7e4df;height:12px}}.track i{{display:block;background:#40577f;height:100%}}.bars{{max-height:340px;overflow:auto;padding-right:5px}}.table-wrap{{overflow:auto;max-height:365px;border-bottom:1px solid #c8c5bd}}table{{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}}th,td{{padding:10px 8px;text-align:right;border-bottom:1px solid #dedbd5;white-space:nowrap}}th:first-child,td:first-child{{text-align:left;white-space:normal}}tbody th{{font-weight:500}}thead th{{position:sticky;top:0;background:#efede7;font-weight:650}}:focus-visible{{outline:2px solid #283654;outline-offset:3px}}.sr{{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}}footer{{margin:28px 0 0;color:#555761;font-size:12px;border-top:1px solid #c8c5bd;padding-top:16px}}@media(max-width:720px){{main{{padding:20px 16px}}header{{display:block}}.stamp{{display:block;margin-top:12px}}.metric{{padding:14px 8px 14px 0}}.metric+.metric{{padding-left:10px}}.metric strong{{font-size:25px}}.metric .muted{{font-size:11px}}.layout{{grid-template-columns:1fr;gap:23px;margin:23px 0}}}}@media print{{main{{max-width:none;padding:0}}.bars,.table-wrap{{max-height:none;overflow:visible}}thead th{{position:static}}section{{break-inside:auto}}tr{{break-inside:avoid}}}}
+</style></head><body><main>
+<header><div><span class="eyebrow">Catalogue / descriptive analysis</span><h1>Film catalogue analysis</h1><p>Release patterns, genre composition and ratings from a local dataset.</p></div><span class="stamp">Private snapshot · {threshold:,}+ vote threshold</span></header>
+<div class="metrics"><div class="metric"><span class="muted">Films</span><strong>{total:,}</strong></div><div class="metric"><span class="muted">Rating coverage</span><strong>{percentage(rated,total)}</strong><span class="muted">{rated:,} rated</span></div><div class="metric"><span class="muted">At least {threshold:,} votes</span><strong>{eligible:,}</strong><span class="muted">{percentage(eligible,total)} of all films</span></div></div>
+<div class="layout"><section><h2>Release history</h2><p class="muted">Known release years grouped by decade.</p>{bars(sorted(decades.items()))}</section><section><h2>Genre composition</h2><p class="muted">A film may belong to more than one genre.</p>{bars(genre_counts[:10])}<p class="muted">Ten most frequent genres; all genres are listed below.</p></section></div>
+<section><h2>Ratings by genre</h2><p class="muted">All genres, ordered by number of films. Ratings are title-weighted means for films meeting the vote threshold; a dash indicates no eligible mean.</p>{genre_table}</section>
+<div class="layout"><section><h2>Coverage by decade</h2><p class="muted">Rated share and threshold eligibility help distinguish catalogue coverage from viewer participation.</p>{decade_table}</section><section><h2>Runtime distribution</h2><p class="muted">Minutes; films without a recorded runtime are excluded.</p>{bars(list(summary.get("runtime_bands", {}).items()))}</section></div>
+<section><h2>Data completeness</h2>{missing_table}</section>
+<footer>Local use only. Ratings reflect participating voters, not all viewers. Do not redistribute IMDb-derived outputs.</footer></main></body></html>"""
+    with Path(path).open("x", encoding="utf-8") as stream:
+        stream.write(document)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("movies", type=Path)
+    parser.add_argument("--min-votes", type=int, default=100)
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+    create_report(summarise(args.movies, args.min_votes), args.output)

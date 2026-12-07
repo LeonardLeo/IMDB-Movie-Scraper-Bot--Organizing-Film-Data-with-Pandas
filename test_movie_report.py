@@ -12,3 +12,42 @@ def test_empty_rating_report(tmp_path):
     p=tmp_path/"empty.html"
     create_report({"movies":1,"rated_movies":0,"minimum_votes":100,"movies_meeting_threshold":0,"releases_by_year":{},"genre_counts":{},"genre_ratings":{}},p)
     assert "No eligible observations" in p.read_text()
+
+
+def test_coverage_and_runtime_bands(tmp_path):
+    import csv
+    from movie_data import OUTPUT
+    from movie_summary import summarise
+    p = tmp_path / "films.csv"
+    with p.open("w", newline="", encoding="utf-8") as stream:
+        writer = csv.writer(stream)
+        writer.writerow(OUTPUT)
+        writer.writerows([
+            ["tt1", "A", "A", 2020, 59, "Drama,Comedy", 8, 100],
+            ["tt2", "B", "B", 2021, 90, "Drama", 6, 99],
+            ["tt3", "C", "C", "", "", "", "", ""],
+            ["tt4", "D", "D", 1999, 150, "Comedy", "", ""],
+        ])
+    result = summarise(p)
+    assert result["genre_coverage"]["Drama"] == {"films": 2, "rated": 2, "eligible": 1}
+    assert result["genre_coverage"]["Comedy"] == {"films": 2, "rated": 1, "eligible": 1}
+    assert result["decade_coverage"]["2020"] == {"films": 2, "rated": 2, "eligible": 1}
+    assert result["decade_coverage"]["Unknown"] == {"films": 1, "rated": 0, "eligible": 0}
+    assert result["missing_fields"] == {"year": 1, "runtime": 1, "genres": 1}
+    assert result["runtime_bands"] == {"Under 60": 1, "60–89": 0, "90–119": 1, "120–149": 0, "150+": 1}
+    assert sum(result["runtime_bands"].values()) + result["missing_fields"]["runtime"] == result["movies"]
+    output = tmp_path / "report.html"
+    create_report(result, output)
+    assert "50.0%" in output.read_text()
+    assert "Data completeness" in output.read_text()
+
+
+def test_report_retains_all_genres(tmp_path):
+    counts = {f"Genre {i:02}": 1 for i in range(25)}
+    p = tmp_path / "all.html"
+    create_report({"movies": 25, "rated_movies": 0, "minimum_votes": 100,
+                   "movies_meeting_threshold": 0, "releases_by_year": {},
+                   "genre_counts": counts, "genre_ratings": {}}, p)
+    text = p.read_text()
+    assert "Genre 24" in text
+    assert "All genre comparisons" in text
