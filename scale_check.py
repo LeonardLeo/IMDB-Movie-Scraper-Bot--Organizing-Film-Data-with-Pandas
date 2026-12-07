@@ -22,7 +22,7 @@ def run(n=100000):
                     "adults": 0, "missing_year": 0, "missing_runtime": 0,
                     "missing_genres": 0, "rating_rows": 0}
         with gzip.open(basics, "wt", encoding="utf-8", newline="") as stream:
-            writer = csv.writer(stream, delimiter="\t", quoting=csv.QUOTE_NONE)
+            writer = csv.writer(stream, delimiter="\t", quoting=csv.QUOTE_NONE, quotechar=None)
             writer.writerow(BASICS)
             for i in range(n):
                 kind = "short" if i % 13 == 0 else "movie"
@@ -45,7 +45,7 @@ def run(n=100000):
                     expected["rated"] += i % 2 == 0
                     expected["eligible"] += i % 2 == 0 and i % 10 != 0
         with gzip.open(ratings, "wt", encoding="utf-8", newline="") as stream:
-            writer = csv.writer(stream, delimiter="\t", quoting=csv.QUOTE_NONE)
+            writer = csv.writer(stream, delimiter="\t", quoting=csv.QUOTE_NONE, quotechar=None)
             writer.writerow(RATINGS)
             # Reverse order deliberately: matching must depend on IDs, not row order.
             for i in reversed(range(0, n, 2)):
