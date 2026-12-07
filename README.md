@@ -12,6 +12,14 @@ python demo_report.py --output demo.html
 
 Open `demo.html` in your browser. The 2,400 invented films are generated locally, and the report is labelled as a demonstration. They are not IMDb records or findings about the film industry.
 
+### Report preview
+
+The screenshots below show the generated report with invented film records.
+
+![Overview with film counts, release history, genre composition and runtime distribution](docs/screenshots/desktop.jpg)
+
+[Genre comparison](docs/screenshots/genres.jpg) · [Rating threshold sensitivity](docs/screenshots/ratings.jpg)
+
 ## Data
 
 The two files used by the scripts are listed on the [IMDb non-commercial datasets page](https://www.imdb.com/interfaces/). Read the [conditions of use](https://help.imdb.com/article/imdb/general-information/can-i-use-imdb-data-in-my-software/G5JTRESSHJBBHTGX) before downloading them. The scripts work with local files and do not scrape the IMDb website. Keep the downloaded data and generated results private.
