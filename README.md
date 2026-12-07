@@ -18,7 +18,7 @@ The screenshots below show the generated report with invented film records.
 
 ![Overview with film counts, release history, genre composition and runtime distribution](docs/screenshots/desktop.jpg)
 
-[Genre comparison](docs/screenshots/genres.jpg) · [Rating threshold sensitivity](docs/screenshots/ratings.jpg)
+[Genre comparison](docs/screenshots/genres.jpg) · [Rating threshold sensitivity](docs/screenshots/ratings.jpg) · [Mobile overview](docs/screenshots/mobile.jpg)
 
 ## Data
 
@@ -77,7 +77,7 @@ After creating the movie table, generate a standalone HTML report for private us
 python movie_report.py local_results/movies.csv --min-votes 100 --output local_results/report.html
 ```
 
-The report shows releases by decade, genre composition, rating coverage by genre and decade, runtime bands and missing-data counts. Four report views separate overview, genre comparisons, ratings and data quality. The genre table retains every genre, with name search, sorting by film count, rating coverage, eligible films or mean rating, and a minimum eligible-film filter. The overview shows the ten most frequent genres alongside zero-baseline release and runtime charts. The ratings view compares eligibility and mean ratings across fixed minimum vote counts and the selected cutoff, computed in one pass. A retention chart shows the share of rated films remaining at each cutoff. Printing includes all views and all genre rows, independent of the on-screen filters. It needs no browser-side network access. All text labels are escaped and existing report files are protected from overwrite. Keep the derived HTML report private under the source conditions.
+The report shows releases by decade, genre composition, rating coverage by genre and decade, runtime bands and missing-data counts. Four report views separate overview, genre comparisons, ratings and data quality. The release history switches to horizontal bars on narrow screens so all decades remain visible. The genre table retains every genre, with name search, sorting by film count, rating coverage, eligible films or mean rating, and a minimum eligible-film filter. The overview shows the ten most frequent genres alongside zero-baseline release and runtime charts. The ratings view compares eligibility and mean ratings across fixed minimum vote counts and the selected cutoff, computed in one pass. A retention chart shows the share of rated films remaining at each cutoff. Printing includes all views and all genre rows, independent of the on-screen filters. It needs no browser-side network access. All text labels are escaped and existing report files are protected from overwrite. Keep the derived HTML report private under the source conditions.
 
 The original scraping bot is retained as historical source material; the maintained workflow uses only authorised local files and does not run the legacy scraper.
 
