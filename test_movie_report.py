@@ -33,6 +33,13 @@ def test_coverage_and_runtime_bands(tmp_path):
     assert result["genre_coverage"]["Comedy"] == {"films": 2, "rated": 1, "eligible": 1}
     assert result["decade_coverage"]["2020"] == {"films": 2, "rated": 2, "eligible": 1}
     assert result["decade_coverage"]["Unknown"] == {"films": 1, "rated": 0, "eligible": 0}
+    assert result["vote_sensitivity"] == [
+        {"minimum_votes": 1, "films": 2, "mean_rating": 7.0},
+        {"minimum_votes": 10, "films": 2, "mean_rating": 7.0},
+        {"minimum_votes": 100, "films": 1, "mean_rating": 8.0},
+        {"minimum_votes": 1000, "films": 0, "mean_rating": None},
+        {"minimum_votes": 10000, "films": 0, "mean_rating": None},
+    ]
     assert result["missing_fields"] == {"year": 1, "runtime": 1, "genres": 1}
     assert result["runtime_bands"] == {"Under 60": 1, "60–89": 0, "90–119": 1, "120–149": 0, "150+": 1}
     assert sum(result["runtime_bands"].values()) + result["missing_fields"]["runtime"] == result["movies"]
@@ -51,3 +58,13 @@ def test_report_retains_all_genres(tmp_path):
     text = p.read_text()
     assert "Genre 24" in text
     assert "All genre comparisons" in text
+
+
+def test_demo_is_labelled_and_consistent(tmp_path):
+    from demo_report import make_demo
+    p = tmp_path / "demo.html"
+    result = make_demo(p, 180)
+    assert result["movies"] == 180
+    assert result["rated_movies"] == 144
+    assert result["vote_sensitivity"][0]["films"] == 144
+    assert "Invented demonstration data" in p.read_text()

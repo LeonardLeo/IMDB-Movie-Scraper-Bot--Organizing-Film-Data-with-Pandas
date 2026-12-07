@@ -18,6 +18,8 @@ def summarise(path, min_votes=100):
     genre_coverage = defaultdict(lambda: [0, 0, 0])
     decade_coverage = defaultdict(lambda: [0, 0, 0])
     runtime_bands = Counter()
+    thresholds = sorted({1, 10, 100, 1000, 10000, min_votes})
+    sensitivity = {t: [0, 0.0] for t in thresholds}
     missing_year = missing_runtime = missing_genres = 0
     with Path(path).open(encoding="utf-8", newline="") as stream:
         reader = csv.DictReader(stream)
@@ -59,6 +61,10 @@ def summarise(path, min_votes=100):
             score, votes = float(row["rating"]), int(row["votes"])
             if not math.isfinite(score) or not 1 <= score <= 10 or votes <= 0:
                 raise ValueError("Invalid rating or vote count")
+            for threshold, counts in sensitivity.items():
+                if votes >= threshold:
+                    counts[0] += 1
+                    counts[1] += score
             rated += 1
             decade_coverage[decade][1] += 1
             for genre in labels:
@@ -81,6 +87,9 @@ def summarise(path, min_votes=100):
         "runtime_bands": {band: runtime_bands[band] for band in ("Under 60", "60–89", "90–119", "120–149", "150+")},
         "genre_coverage": {g: dict(zip(("films", "rated", "eligible"), c)) for g, c in sorted(genre_coverage.items())},
         "decade_coverage": {d: dict(zip(("films", "rated", "eligible"), c)) for d, c in sorted(decade_coverage.items(), key=lambda item: (item[0] == "Unknown", int(item[0]) if item[0] != "Unknown" else 0))},
+        "vote_sensitivity": [{"minimum_votes": t, "films": n,
+                              "mean_rating": round(s / n, 3) if n else None}
+                             for t, (n, s) in sensitivity.items()],
         "genre_ratings": {
             genre: {"movies": count, "mean_rating": round(value / count, 3)}
             for genre, (count, value) in sorted(ratings.items())

@@ -1,38 +1,50 @@
-"""Verify rendering of a report using invented catalogue counts only."""
+"""Check the real rendered demo, navigation, filtering and layout."""
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import base64
 from playwright.sync_api import sync_playwright
-from movie_report import create_report
+from demo_report import make_demo
 
-sample={"movies":100000,"rated_movies":50000,"minimum_votes":100,"movies_meeting_threshold":50000,
-        "releases_by_year":{1990:20000,2000:35000,2010:30000,2020:15000},
-        "genre_counts":{"Drama":100000,"Comedy":50000,**{f"Invented genre {i:02}":1000-i for i in range(20)}},
-        "genre_ratings":{"Drama":{"movies":50000,"mean_rating":7.0}},
-        "genre_coverage":{"Drama":{"films":100000,"rated":50000,"eligible":50000}},
-        "decade_coverage":{"1990":{"films":20000,"rated":10000,"eligible":10000},"2000":{"films":35000,"rated":15000,"eligible":15000}},
-        "runtime_bands":{"Under 60":5000,"60–89":25000,"90–119":40000,"120–149":20000,"150+":5000},
-        "missing_fields":{"year":0,"runtime":5000,"genres":0}}
 with TemporaryDirectory() as tmp:
-    path=Path(tmp)/"demo.html"
-    create_report(sample,path)
+    path = Path(tmp)/"demo.html"
+    make_demo(path)
     with sync_playwright() as p:
-        browser=p.chromium.launch()
-        page=browser.new_page(viewport={"width":1280,"height":900})
+        browser = p.chromium.launch()
+        page = browser.new_page(viewport={"width":1280,"height":900})
         page.route("**/*",lambda route:route.continue_() if route.request.url.startswith("file:") else route.abort())
+        errors = []
+        page.on("pageerror", lambda error: errors.append(str(error)))
         page.goto(path.as_uri())
         page.get_by_role("heading",name="Film catalogue analysis").wait_for()
-        assert "100,000" in page.locator("body").inner_text()
-        assert page.get_by_role("rowheader",name="Invented genre 19",exact=True).count()==1
-        assert page.get_by_role("heading",name="Data completeness").count()==1
-        region=page.get_by_role("region",name="All genre comparisons")
-        assert region.evaluate("(el) => el.scrollHeight > el.clientHeight")
-        region.focus()
-        assert region.evaluate("(el) => document.activeElement === el")
-        for name,w,h in [("desktop",1280,900),("mobile",390,844)]:
+        assert "Invented demonstration data" in page.locator("body").inner_text()
+        assert "2,400" in page.locator("body").inner_text()
+        assert page.get_by_role("heading",name="Data completeness").is_hidden()
+        for name,w,h,view in [("desktop",1280,900,"Overview"),("mobile",390,844,"Overview"),
+                              ("genres",1280,900,"Genres"),("ratings",1280,900,"Ratings")]:
             page.set_viewport_size({"width":w,"height":h})
+            page.get_by_role("button",name=view,exact=True).click()
             assert page.evaluate("document.documentElement.scrollWidth<=document.documentElement.clientWidth+2")
+            if view == "Genres":
+                region = page.get_by_role("region",name="All genre comparisons")
+                assert region.evaluate("(el) => el.scrollHeight > el.clientHeight")
+                region.focus()
+                assert region.evaluate("(el) => document.activeElement === el")
+                page.get_by_role("searchbox",name="Find a genre").fill("drama")
+                assert page.get_by_role("status").inner_text()=="1 of 18 genres"
+                assert page.get_by_role("rowheader",name="Drama",exact=True).is_visible()
+                assert page.get_by_role("rowheader",name="Comedy",exact=True).is_hidden()
+                page.get_by_role("searchbox",name="Find a genre").fill("")
+                assert page.get_by_role("status").inner_text()=="18 of 18 genres"
+            if view == "Ratings":
+                assert page.get_by_role("region",name="Vote threshold sensitivity").is_visible()
+            page.locator("body").click(position={"x":2,"y":2})
             data=base64.b64encode(page.screenshot(type="jpeg",quality=75,full_page=True)).decode()
-            for k in range(0,len(data),6000):print(f"MOVIE_SHOT_{name}_{k//6000} "+data[k:k+6000],flush=True)
+            for k in range(0,len(data),6000):
+                print(f"MOVIE_SHOT_{name}_{k//6000} "+data[k:k+6000],flush=True)
+        page.get_by_role("button",name="Data quality").click()
+        assert page.get_by_role("heading",name="Data completeness").is_visible()
+        page.emulate_media(media="print")
+        assert page.get_by_role("heading",name="Ratings by genre").is_visible()
+        assert not errors, errors
         browser.close()
 print("SYNTHETIC_REPORT_BROWSER_PASS")
