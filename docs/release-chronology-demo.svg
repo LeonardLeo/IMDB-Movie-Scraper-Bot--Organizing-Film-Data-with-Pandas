@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 455" role="img" aria-labelledby="title desc"><title id="title">Films by year of release</title><desc id="desc">Annual release counts from the deterministic demonstration catalogue of 2400 invented film records, not real IMDb statistics.</desc><rect width="1180" height="455" fill="#fcfcfa"/><g font-family="Arial,Helvetica,sans-serif" fill="#252a33">
+<text x="45" y="39" font-size="13" font-weight="bold" fill="#835b2b">FILM ARCHIVE / DEMONSTRATION</text>
+<text x="45" y="88" font-family="Georgia,serif" font-size="40">Films by year of release</text>
+<text x="45" y="119" font-size="16" fill="#565d69">Invented film records · 2,400 titles in the example catalogue</text>
+<path d="M100 368H1100" stroke="#d6d9df"/>
+<text x="86" y="373" text-anchor="end" font-size="13" fill="#565d69">0</text>
+<path d="M100 303.9375H1100" stroke="#d6d9df"/>
+<text x="86" y="308.9375" text-anchor="end" font-size="13" fill="#565d69">10</text>
+<path d="M100 239.875H1100" stroke="#d6d9df"/>
+<text x="86" y="244.875" text-anchor="end" font-size="13" fill="#565d69">20</text>
+<path d="M100 175.8125H1100" stroke="#d6d9df"/>
+<text x="86" y="180.8125" text-anchor="end" font-size="13" fill="#565d69">30</text>
+<path d="M100 163H1100" stroke="#d6d9df"/>
+<text x="86" y="168" text-anchor="end" font-size="13" fill="#565d69">32</text>
+<path d="M100.00 169.41 L113.33 163.00 L126.67 163.00 L140.00 169.41 L153.33 169.41 L166.67 175.81 L180.00 169.41 L193.33 175.81 L206.67 169.41 L220.00 175.81 L233.33 169.41 L246.67 175.81 L260.00 169.41 L273.33 169.41 L286.67 169.41 L300.00 169.41 L313.33 175.81 L326.67 169.41 L340.00 175.81 L353.33 169.41 L366.67 175.81 L380.00 169.41 L393.33 175.81 L406.67 169.41 L420.00 175.81 L433.33 169.41 L446.67 163.00 L460.00 163.00 L473.33 163.00 L486.67 169.41 L500.00 169.41 L513.33 175.81 L526.67 169.41 L540.00 175.81 L553.33 169.41 L566.67 175.81 L580.00 169.41 L593.33 175.81 L606.67 169.41 L620.00 169.41 L633.33 175.81 L646.67 169.41 L660.00 175.81 L673.33 169.41 L686.67 175.81 L700.00 169.41 L713.33 175.81 L726.67 169.41 L740.00 175.81 L753.33 169.41 L766.67 175.81 L780.00 163.00 L793.33 163.00 L806.67 169.41 L820.00 163.00 L833.33 175.81 L846.67 169.41 L860.00 175.81 L873.33 169.41 L886.67 175.81 L900.00 169.41 L913.33 175.81 L926.67 169.41 L940.00 175.81 L953.33 169.41 L966.67 169.41 L980.00 175.81 L993.33 169.41 L1006.67 175.81 L1020.00 169.41 L1033.33 175.81 L1046.67 169.41 L1060.00 175.81 L1073.33 169.41 L1086.67 175.81 L1100.00 169.41" fill="none" stroke="#536c91" stroke-width="2.5" stroke-linejoin="round"/>
+<circle cx="100.00" cy="169.41" r="2.8" fill="#536c91"><title>1950: 31 films</title></circle>
+<circle cx="113.33" cy="163.00" r="2.8" fill="#536c91"><title>1951: 32 films</title></circle>
+<circle cx="126.67" cy="163.00" r="2.8" fill="#536c91"><title>1952: 32 films</title></circle>
+<circle cx="140.00" cy="169.41" r="2.8" fill="#536c91"><title>1953: 31 films</title></circle>
+<circle cx="153.33" cy="169.41" r="2.8" fill="#536c91"><title>1954: 31 films</title></circle>
+<circle cx="166.67" cy="175.81" r="2.8" fill="#536c91"><title>1955: 30 films</title></circle>
+<circle cx="180.00" cy="169.41" r="2.8" fill="#536c91"><title>1956: 31 films</title></circle>
+<circle cx="193.33" cy="175.81" r="2.8" fill="#536c91"><title>1957: 30 films</title></circle>
+<circle cx="206.67" cy="169.41" r="2.8" fill="#536c91"><title>1958: 31 films</title></circle>
+<circle cx="220.00" cy="175.81" r="2.8" fill="#536c91"><title>1959: 30 films</title></circle>
+<circle cx="233.33" cy="169.41" r="2.8" fill="#536c91"><title>1960: 31 films</title></circle>
+<circle cx="246.67" cy="175.81" r="2.8" fill="#536c91"><title>1961: 30 films</title></circle>
+<circle cx="260.00" cy="169.41" r="2.8" fill="#536c91"><title>1962: 31 films</title></circle>
+<circle cx="273.33" cy="169.41" r="2.8" fill="#536c91"><title>1963: 31 films</title></circle>
+<circle cx="286.67" cy="169.41" r="2.8" fill="#536c91"><title>1964: 31 films</title></circle>
+<circle cx="300.00" cy="169.41" r="2.8" fill="#536c91"><title>1965: 31 films</title></circle>
+<circle cx="313.33" cy="175.81" r="2.8" fill="#536c91"><title>1966: 30 films</title></circle>
+<circle cx="326.67" cy="169.41" r="2.8" fill="#536c91"><title>1967: 31 films</title></circle>
+<circle cx="340.00" cy="175.81" r="2.8" fill="#536c91"><title>1968: 30 films</title></circle>
+<circle cx="353.33" cy="169.41" r="2.8" fill="#536c91"><title>1969: 31 films</title></circle>
+<circle cx="366.67" cy="175.81" r="2.8" fill="#536c91"><title>1970: 30 films</title></circle>
+<circle cx="380.00" cy="169.41" r="2.8" fill="#536c91"><title>1971: 31 films</title></circle>
+<circle cx="393.33" cy="175.81" r="2.8" fill="#536c91"><title>1972: 30 films</title></circle>
+<circle cx="406.67" cy="169.41" r="2.8" fill="#536c91"><title>1973: 31 films</title></circle>
+<circle cx="420.00" cy="175.81" r="2.8" fill="#536c91"><title>1974: 30 films</title></circle>
+<circle cx="433.33" cy="169.41" r="2.8" fill="#536c91"><title>1975: 31 films</title></circle>
+<circle cx="446.67" cy="163.00" r="2.8" fill="#536c91"><title>1976: 32 films</title></circle>
+<circle cx="460.00" cy="163.00" r="2.8" fill="#536c91"><title>1977: 32 films</title></circle>
+<circle cx="473.33" cy="163.00" r="2.8" fill="#536c91"><title>1978: 32 films</title></circle>
+<circle cx="486.67" cy="169.41" r="2.8" fill="#536c91"><title>1979: 31 films</title></circle>
+<circle cx="500.00" cy="169.41" r="2.8" fill="#536c91"><title>1980: 31 films</title></circle>
+<circle cx="513.33" cy="175.81" r="2.8" fill="#536c91"><title>1981: 30 films</title></circle>
+<circle cx="526.67" cy="169.41" r="2.8" fill="#536c91"><title>1982: 31 films</title></circle>
+<circle cx="540.00" cy="175.81" r="2.8" fill="#536c91"><title>1983: 30 films</title></circle>
+<circle cx="553.33" cy="169.41" r="2.8" fill="#536c91"><title>1984: 31 films</title></circle>
+<circle cx="566.67" cy="175.81" r="2.8" fill="#536c91"><title>1985: 30 films</title></circle>
+<circle cx="580.00" cy="169.41" r="2.8" fill="#536c91"><title>1986: 31 films</title></circle>
+<circle cx="593.33" cy="175.81" r="2.8" fill="#536c91"><title>1987: 30 films</title></circle>
+<circle cx="606.67" cy="169.41" r="2.8" fill="#536c91"><title>1988: 31 films</title></circle>
+<circle cx="620.00" cy="169.41" r="2.8" fill="#536c91"><title>1989: 31 films</title></circle>
+<circle cx="633.33" cy="175.81" r="2.8" fill="#536c91"><title>1990: 30 films</title></circle>
+<circle cx="646.67" cy="169.41" r="2.8" fill="#536c91"><title>1991: 31 films</title></circle>
+<circle cx="660.00" cy="175.81" r="2.8" fill="#536c91"><title>1992: 30 films</title></circle>
+<circle cx="673.33" cy="169.41" r="2.8" fill="#536c91"><title>1993: 31 films</title></circle>
+<circle cx="686.67" cy="175.81" r="2.8" fill="#536c91"><title>1994: 30 films</title></circle>
+<circle cx="700.00" cy="169.41" r="2.8" fill="#536c91"><title>1995: 31 films</title></circle>
+<circle cx="713.33" cy="175.81" r="2.8" fill="#536c91"><title>1996: 30 films</title></circle>
+<circle cx="726.67" cy="169.41" r="2.8" fill="#536c91"><title>1997: 31 films</title></circle>
+<circle cx="740.00" cy="175.81" r="2.8" fill="#536c91"><title>1998: 30 films</title></circle>
+<circle cx="753.33" cy="169.41" r="2.8" fill="#536c91"><title>1999: 31 films</title></circle>
+<circle cx="766.67" cy="175.81" r="2.8" fill="#536c91"><title>2000: 30 films</title></circle>
+<circle cx="780.00" cy="163.00" r="2.8" fill="#536c91"><title>2001: 32 films</title></circle>
+<circle cx="793.33" cy="163.00" r="2.8" fill="#536c91"><title>2002: 32 films</title></circle>
+<circle cx="806.67" cy="169.41" r="2.8" fill="#536c91"><title>2003: 31 films</title></circle>
+<circle cx="820.00" cy="163.00" r="2.8" fill="#536c91"><title>2004: 32 films</title></circle>
+<circle cx="833.33" cy="175.81" r="2.8" fill="#536c91"><title>2005: 30 films</title></circle>
+<circle cx="846.67" cy="169.41" r="2.8" fill="#536c91"><title>2006: 31 films</title></circle>
+<circle cx="860.00" cy="175.81" r="2.8" fill="#536c91"><title>2007: 30 films</title></circle>
+<circle cx="873.33" cy="169.41" r="2.8" fill="#536c91"><title>2008: 31 films</title></circle>
+<circle cx="886.67" cy="175.81" r="2.8" fill="#536c91"><title>2009: 30 films</title></circle>
+<circle cx="900.00" cy="169.41" r="2.8" fill="#536c91"><title>2010: 31 films</title></circle>
+<circle cx="913.33" cy="175.81" r="2.8" fill="#536c91"><title>2011: 30 films</title></circle>
+<circle cx="926.67" cy="169.41" r="2.8" fill="#536c91"><title>2012: 31 films</title></circle>
+<circle cx="940.00" cy="175.81" r="2.8" fill="#536c91"><title>2013: 30 films</title></circle>
+<circle cx="953.33" cy="169.41" r="2.8" fill="#536c91"><title>2014: 31 films</title></circle>
+<circle cx="966.67" cy="169.41" r="2.8" fill="#536c91"><title>2015: 31 films</title></circle>
+<circle cx="980.00" cy="175.81" r="2.8" fill="#536c91"><title>2016: 30 films</title></circle>
+<circle cx="993.33" cy="169.41" r="2.8" fill="#536c91"><title>2017: 31 films</title></circle>
+<circle cx="1006.67" cy="175.81" r="2.8" fill="#536c91"><title>2018: 30 films</title></circle>
+<circle cx="1020.00" cy="169.41" r="2.8" fill="#536c91"><title>2019: 31 films</title></circle>
+<circle cx="1033.33" cy="175.81" r="2.8" fill="#536c91"><title>2020: 30 films</title></circle>
+<circle cx="1046.67" cy="169.41" r="2.8" fill="#536c91"><title>2021: 31 films</title></circle>
+<circle cx="1060.00" cy="175.81" r="2.8" fill="#536c91"><title>2022: 30 films</title></circle>
+<circle cx="1073.33" cy="169.41" r="2.8" fill="#536c91"><title>2023: 31 films</title></circle>
+<circle cx="1086.67" cy="175.81" r="2.8" fill="#536c91"><title>2024: 30 films</title></circle>
+<circle cx="1100.00" cy="169.41" r="2.8" fill="#536c91"><title>2025: 31 films</title></circle>
+<text x="100" y="394" text-anchor="middle" font-size="13" fill="#565d69">1950</text>
+<text x="233.33333333333334" y="394" text-anchor="middle" font-size="13" fill="#565d69">1960</text>
+<text x="366.6666666666667" y="394" text-anchor="middle" font-size="13" fill="#565d69">1970</text>
+<text x="500" y="394" text-anchor="middle" font-size="13" fill="#565d69">1980</text>
+<text x="633.3333333333334" y="394" text-anchor="middle" font-size="13" fill="#565d69">1990</text>
+<text x="766.6666666666666" y="394" text-anchor="middle" font-size="13" fill="#565d69">2000</text>
+<text x="900" y="394" text-anchor="middle" font-size="13" fill="#565d69">2010</text>
+<text x="1033.3333333333335" y="394" text-anchor="middle" font-size="13" fill="#565d69">2020</text>
+<text x="1100" y="394" text-anchor="middle" font-size="13" fill="#565d69">2025</text>
+<text x="45" y="433" font-size="14" fill="#565d69">Illustration of the release chronology using the report's invented example. Not an IMDb finding.</text>
+</g></svg>
