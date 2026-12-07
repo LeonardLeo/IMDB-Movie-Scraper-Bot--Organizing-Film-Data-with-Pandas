@@ -1,6 +1,6 @@
 # Movie Metadata Extraction and Analysis
 
-I wanted to examine how films vary by genre, release period, running time and audience rating. IMDb stores title information and ratings in separate files, so I built a Python pipeline to join the two, check the quality of the resulting data and produce an interactive report.
+This project uses IMDb title and rating data to analyse films by genre, release year and runtime. The Python scripts combine the two datasets, calculate rating and release statistics, and present the results in an interactive HTML report.
 
 ## A look at the report
 
