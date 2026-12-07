@@ -1,0 +1,67 @@
+"""Check independent reconciliation with invented data."""
+import csv
+import gzip
+import json
+import pytest
+from movie_data import BASICS, RATINGS
+from movie_summary import summarise
+from validate_snapshot import validate, reconcile
+
+
+def write(path, fields, rows):
+    with gzip.open(path, "wt", encoding="utf-8", newline="") as stream:
+        writer = csv.writer(stream, delimiter="\t", quoting=csv.QUOTE_NONE)
+        writer.writerow(fields)
+        writer.writerows(rows)
+
+
+@pytest.fixture
+def inputs(tmp_path):
+    basics = tmp_path / "titles.tsv.gz"
+    ratings = tmp_path / "ratings.tsv.gz"
+    write(basics, BASICS, [
+        ["tt1", "movie", "A", "A", "0", "2020", "\\N", "90", "Drama,Comedy"],
+        ["tt2", "movie", "B", "B", "0", "2010", "\\N", "80", "Drama"],
+        ["tt3", "movie", "C", "\\N", "0", "\\N", "\\N", "\\N", "\\N"],
+        ["tt4", "short", "D", "D", "0", "2020", "\\N", "10", "Comedy"],
+        ["tt5", "movie", "E", "E", "1", "2020", "\\N", "90", "Drama"],
+    ])
+    write(ratings, RATINGS, [["tt1", "7", "100"], ["tt2", "9", "200"], ["tt4", "5", "20"]])
+    return basics, ratings
+
+
+def test_private_snapshot(inputs, tmp_path):
+    out = tmp_path / "private"
+    validate(*inputs, out)
+    assert {p.name for p in out.iterdir()} == {"movies.csv", "audit.json", "summary.json",
+                                               "report.html", "validation.json"}
+    assert json.loads((out / "validation.json").read_text())["status"] == "pass"
+    assert "Information courtesy of" in (out / "report.html").read_text()
+    with pytest.raises(FileExistsError):
+        validate(*inputs, out)
+
+
+def test_reconcile_detects_changed_audit(inputs, tmp_path):
+    out = tmp_path / "private"
+    validate(*inputs, out)
+    audit = json.loads((out / "audit.json").read_text())
+    summary = summarise(out / "movies.csv")
+    audit["rating_rows"] += 1
+    with pytest.raises(ValueError, match="rating partition"):
+        reconcile(*inputs, out / "movies.csv", audit, summary)
+
+
+def test_reconcile_detects_changed_input(inputs, tmp_path):
+    out = tmp_path / "private"
+    validate(*inputs, out)
+    audit = json.loads((out / "audit.json").read_text())
+    summary = summarise(out / "movies.csv")
+    write(inputs[1], RATINGS, [["tt1", "8", "100"]])
+    with pytest.raises(ValueError, match="rating source hash"):
+        reconcile(*inputs, out / "movies.csv", audit, summary)
+
+
+def test_private_snapshot_invalid_threshold(inputs, tmp_path):
+    with pytest.raises(ValueError, match="Minimum votes"):
+        validate(*inputs, tmp_path / "private", 0)
+    assert not (tmp_path / "private").exists()
