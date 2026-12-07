@@ -92,3 +92,16 @@ def test_cohort_and_distribution_render(tmp_path):
     assert "Distribution of film ratings" in text
     assert sum(result["rating_distribution"].values()) == result["movies_meeting_threshold"]
     assert result["eligible_rating_statistics"]["sample_sd"] > 0
+
+
+def test_source_acknowledgment_distinguishes_private_and_invented_reports(tmp_path):
+    from demo_report import make_demo
+    demonstration = tmp_path / "demo.html"
+    summary = make_demo(demonstration, 60)
+    private_report = tmp_path / "private.html"
+    create_report(summary, private_report)
+    notice = "Information courtesy of IMDb (https://www.imdb.com). Used with permission."
+    assert notice in private_report.read_text(encoding="utf-8")
+    demo_text = demonstration.read_text(encoding="utf-8")
+    assert notice not in demo_text
+    assert "All film records in this demonstration are invented." in demo_text

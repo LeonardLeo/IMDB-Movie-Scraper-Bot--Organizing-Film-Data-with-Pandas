@@ -22,7 +22,7 @@ The screenshots below show the generated report with invented film records.
 
 ## Data
 
-The two files used by the scripts are listed on the [IMDb non-commercial datasets page](https://www.imdb.com/interfaces/). Read the [conditions of use](https://help.imdb.com/article/imdb/general-information/can-i-use-imdb-data-in-my-software/G5JTRESSHJBBHTGX) before downloading them. The scripts work with local files and do not scrape the IMDb website. Keep the downloaded data and generated results private.
+The two files used by the scripts are listed on the [IMDb non-commercial datasets page](https://www.imdb.com/interfaces/). Read the [conditions of use](https://help.imdb.com/article/imdb/general-information/can-i-use-imdb-data-in-my-software/G5JTRESSHJBBHTGX) before downloading them. The scripts work with local files and do not scrape the IMDb website. Keep the downloaded data and generated results private. The real-data report includes the source acknowledgment required by IMDb; retain it with any authorised local outputs. The invented demonstration is labelled separately and contains no IMDb records.
 
 | File | Information used |
 | --- | --- |
