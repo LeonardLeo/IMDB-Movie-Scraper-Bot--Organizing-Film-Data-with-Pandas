@@ -113,3 +113,15 @@ def test_cohort_plot_uses_full_rating_axis():
                         {"genre": "Drama", "decade": "2010", "films": 7, "mean": 10.0}])
     assert "left:0.000%" in text and "left:100.000%" in text
     assert 'data-count="5"' in text and 'data-count="7"' in text
+
+
+def test_annual_release_chart_keeps_gaps_and_labels_observations():
+    from movie_report import annual_release_plot
+    import re
+    markup = annual_release_plot([(2000, 10), (2001, 20), (2004, 5)])
+    path = re.search(r'class="year-line" d="([^"]+)"', markup).group(1)
+    assert path.count("M") == 2 and path.count("L") == 1
+    assert "2004: 5 films" in markup
+    assert "2002:" not in markup
+    assert "No known release years" in annual_release_plot([])
+    assert "1999: 1 films" in annual_release_plot([(1999, 1)])
