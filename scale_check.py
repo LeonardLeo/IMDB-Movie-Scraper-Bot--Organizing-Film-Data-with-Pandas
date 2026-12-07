@@ -22,6 +22,10 @@ def run(n=100000):
         _,peak=tracemalloc.get_traced_memory();tracemalloc.stop()
         assert audit["movie_rows"]==n and summary["rated_movies"]==(n+1)//2
         assert summary["genre_counts"]["Drama"]==n and summary["movies_meeting_threshold"]==(n+1)//2
+        assert sum(summary["rating_distribution"].values()) == (n+1)//2
+        assert summary["eligible_rating_statistics"]["mean"] == 7.0
+        assert summary["eligible_rating_statistics"]["sample_sd"] == 0.0
+        assert audit["matched_movie_ratings"] == (n+1)//2 and audit["rating_rows_not_joined"] == 0
         return {"synthetic_title_rows":n,"synthetic_rating_rows":(n+1)//2,"pipeline":"pass",
                 "elapsed_seconds":round(time.perf_counter()-start,2),"peak_traced_python_mib":round(peak/1024**2,2),
                 "note":"Invented records, not empirical movie data; traced Python allocations exclude SQLite native memory."}

@@ -5,8 +5,31 @@ import json
 import math
 import re
 from collections import Counter, defaultdict
+from contextlib import closing
+from tempfile import TemporaryDirectory
+import sqlite3
 from pathlib import Path
 from movie_data import OUTPUT
+
+
+class RatingStats:
+    """Streaming sample moments; memory depends on cohorts, not film count."""
+
+    def __init__(self):
+        self.count = 0
+        self.mean = 0.0
+        self.m2 = 0.0
+
+    def add(self, value):
+        self.count += 1
+        delta = value - self.mean
+        self.mean += delta / self.count
+        self.m2 += delta * (value - self.mean)
+
+    def result(self):
+        return {"films": self.count, "mean": round(self.mean, 3) if self.count else None,
+                "sample_sd": round(math.sqrt(max(0.0, self.m2 / (self.count - 1))), 3)
+                if self.count > 1 else None}
 
 
 def summarise(path, min_votes=100):
@@ -18,10 +41,15 @@ def summarise(path, min_votes=100):
     genre_coverage = defaultdict(lambda: [0, 0, 0])
     decade_coverage = defaultdict(lambda: [0, 0, 0])
     runtime_bands = Counter()
+    rating_bands = Counter()
+    overall = RatingStats()
+    genre_stats = defaultdict(RatingStats)
+    cohorts = defaultdict(RatingStats)
     thresholds = sorted({1, 10, 100, 1000, 10000, min_votes})
     sensitivity = {t: [0, 0.0] for t in thresholds}
     missing_year = missing_runtime = missing_genres = 0
-    with Path(path).open(encoding="utf-8", newline="") as stream:
+    with TemporaryDirectory() as temp, closing(sqlite3.connect(Path(temp) / "seen.sqlite")) as db, Path(path).open(encoding="utf-8", newline="") as stream:
+        db.execute("CREATE TABLE seen (id TEXT PRIMARY KEY)")
         reader = csv.DictReader(stream)
         if tuple(reader.fieldnames or ()) != OUTPUT:
             raise ValueError("Unexpected movie table columns")
@@ -30,6 +58,10 @@ def summarise(path, min_votes=100):
                 raise ValueError(f"Malformed movie record on line {reader.line_num}")
             if not re.fullmatch(r"tt\d+", row["id"]) or not row["title"]:
                 raise ValueError(f"Invalid movie identifier or title on line {reader.line_num}")
+            try:
+                db.execute("INSERT INTO seen VALUES (?)", (row["id"],))
+            except sqlite3.IntegrityError as error:
+                raise ValueError(f"Duplicate movie identifier on line {reader.line_num}") from error
             total += 1
             decade = "Unknown"
             if row["year"]:
@@ -72,12 +104,21 @@ def summarise(path, min_votes=100):
             if votes < min_votes:
                 continue
             eligible += 1
+            overall.add(score)
+            rating_bands[int(score)] += 1
             decade_coverage[decade][2] += 1
             for genre in labels:
                 genre_coverage[genre][2] += 1
                 ratings[genre][0] += 1
                 ratings[genre][1] += score
+                genre_stats[genre].add(score)
+                cohorts[(genre, decade)].add(score)
     return {
+        "eligible_rating_statistics": overall.result(),
+        "rating_distribution": {str(b): rating_bands[b] for b in range(1, 11)},
+        "genre_rating_statistics": {g: stat.result() for g, stat in sorted(genre_stats.items())},
+        "genre_decade_ratings": [{"genre": g, "decade": d, **stat.result()}
+                                 for (g, d), stat in sorted(cohorts.items(), key=lambda item: (item[0][0], item[0][1] == "Unknown", int(item[0][1]) if item[0][1] != "Unknown" else 0))],
         "movies": total, "rated_movies": rated,
         "unrated_movies": total - rated, "minimum_votes": min_votes,
         "movies_meeting_threshold": eligible,

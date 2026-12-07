@@ -77,9 +77,9 @@ def process(basics, ratings, output_dir):
     if output.exists() or audit.exists():
         raise FileExistsError("Choose a new output directory rather than overwriting a snapshot")
     report = {"basics_sha256": fingerprint(basics), "ratings_sha256": fingerprint(ratings),
-              "title_rows": 0, "movie_rows": 0, "excluded_adult_movies": 0,
+              "title_rows": 0, "movie_rows": 0, "non_movie_rows": 0, "excluded_adult_movies": 0,
               "unrated_movies": 0, "missing_year": 0, "missing_runtime": 0,
-              "missing_genres": 0}
+              "missing_genres": 0, "missing_original_title": 0}
     with TemporaryDirectory(dir=output_dir) as temp:
         temp = Path(temp)
         staged_csv, staged_audit = temp/"movies.csv", temp/"audit.json"
@@ -93,6 +93,7 @@ def process(basics, ratings, output_dir):
                 for row in rows(basics, BASICS):
                     report["title_rows"] += 1
                     if row["titleType"] != "movie":
+                        report["non_movie_rows"] += 1
                         continue
                     if row["isAdult"] not in ("0","1"):
                         raise ValueError(f"Invalid adult flag for {row['tconst']}")
@@ -104,7 +105,8 @@ def process(basics, ratings, output_dir):
                     db.execute("INSERT INTO seen VALUES (?)", (row["tconst"],))
                     year = optional_integer(row["startYear"])
                     runtime = optional_integer(row["runtimeMinutes"])
-                    genres = None if row["genres"] == MISSING else row["genres"]
+                    genres = None if row["genres"] in ("", MISSING) else row["genres"]
+                    original = None if row["originalTitle"] in ("", MISSING) else row["originalTitle"]
                     match = db.execute("SELECT rating,votes FROM ratings WHERE id=?",(row["tconst"],)).fetchone()
                     rating, votes = match if match else (None,None)
                     report["movie_rows"] += 1
@@ -112,11 +114,16 @@ def process(basics, ratings, output_dir):
                     report["missing_year"] += year is None
                     report["missing_runtime"] += runtime is None
                     report["missing_genres"] += genres is None
+                    report["missing_original_title"] += original is None
                     writer.writerow(dict(zip(OUTPUT, (row["tconst"],row["primaryTitle"],
-                        None if row["originalTitle"]==MISSING else row["originalTitle"],
+                        original,
                         year,runtime,genres,rating,votes))))
             if not report["movie_rows"]:
                 raise ValueError("No eligible movies found")
+            report["matched_movie_ratings"] = report["movie_rows"] - report["unrated_movies"]
+            report["rating_rows_not_joined"] = report["rating_rows"] - report["matched_movie_ratings"]
+            if report["title_rows"] != report["movie_rows"] + report["non_movie_rows"] + report["excluded_adult_movies"] or report["rating_rows_not_joined"] < 0:
+                raise ValueError("Join reconciliation failed")
             staged_audit.write_text(json.dumps(report,indent=2)+"\n",encoding="utf-8")
         finally:
             db.close()

@@ -34,6 +34,9 @@ def test_complete_fixture(files,tmp_path):
     assert audit["rating_rows"]==2
     assert audit["excluded_adult_movies"]==1
     assert audit["unrated_movies"]==1
+    assert audit["non_movie_rows"]==1
+    assert audit["matched_movie_ratings"]==1
+    assert audit["rating_rows_not_joined"]==1
     assert audit["missing_runtime"]==1
     assert audit["missing_year"]==1
     assert audit["missing_genres"]==1
@@ -132,3 +135,53 @@ def test_database_open_failure_is_not_masked(files, tmp_path, monkeypatch):
     monkeypatch.setattr(sqlite3, "connect", fail)
     with pytest.raises(sqlite3.OperationalError, match="Cannot open"):
         process(*files, tmp_path / "output")
+
+
+def test_duplicate_movie_in_standalone_csv(tmp_path):
+    from movie_data import OUTPUT
+    from movie_summary import summarise
+    path = tmp_path / "duplicate.csv"
+    with path.open("w", newline="", encoding="utf-8") as stream:
+        writer = csv.writer(stream)
+        writer.writerow(OUTPUT)
+        writer.writerows([["tt1", "A", "A", 2000, 90, "Drama", 8, 100]] * 2)
+    with pytest.raises(ValueError, match="Duplicate movie"):
+        summarise(path)
+
+
+def test_rating_distribution_and_cohort_statistics(tmp_path):
+    from movie_data import OUTPUT
+    from movie_summary import summarise
+    path = tmp_path / "cohorts.csv"
+    with path.open("w", newline="", encoding="utf-8") as stream:
+        writer = csv.writer(stream)
+        writer.writerow(OUTPUT)
+        writer.writerows([
+            ["tt1", "A", "A", 2000, 90, "Drama,Comedy", 6, 100],
+            ["tt2", "B", "B", 2001, 90, "Drama", 8, 100],
+            ["tt3", "C", "C", 2010, 90, "Drama", 10, 200],
+            ["tt4", "D", "D", "", 90, "Drama", 9, 100],
+            ["tt5", "E", "E", 2002, 90, "Drama", 1, 99],
+        ])
+    result = summarise(path)
+    assert result["eligible_rating_statistics"] == {"films": 4, "mean": 8.25, "sample_sd": 1.708}
+    assert result["genre_rating_statistics"]["Comedy"] == {"films": 1, "mean": 6.0, "sample_sd": None}
+    assert result["genre_decade_ratings"] == [
+        {"genre": "Comedy", "decade": "2000", "films": 1, "mean": 6.0, "sample_sd": None},
+        {"genre": "Drama", "decade": "2000", "films": 2, "mean": 7.0, "sample_sd": 1.414},
+        {"genre": "Drama", "decade": "2010", "films": 1, "mean": 10.0, "sample_sd": None},
+        {"genre": "Drama", "decade": "Unknown", "films": 1, "mean": 9.0, "sample_sd": None},
+    ]
+    assert result["rating_distribution"]["10"] == 1
+    assert result["rating_distribution"]["1"] == 0
+    assert sum(result["rating_distribution"].values()) == result["movies_meeting_threshold"]
+
+
+def test_empty_genres_and_original_title_reconciled(tmp_path):
+    basics, ratings = tmp_path / "basics.tsv.gz", tmp_path / "ratings.tsv.gz"
+    write(basics, BASICS, [["tt1", "movie", "A", "", "0", "2022", "\\N", "90", ""]])
+    write(ratings, RATINGS, [["tt2", "8", "100"]])
+    output = tmp_path / "out"
+    audit = process(basics, ratings, output)
+    assert audit["missing_genres"] == audit["missing_original_title"] == 1
+    assert audit["rating_rows_not_joined"] == 1 and audit["matched_movie_ratings"] == 0
