@@ -35,6 +35,8 @@ with TemporaryDirectory() as tmp:
             if view == "Genres":
                 region = page.get_by_role("region",name="All genre comparisons")
                 assert region.evaluate("(el) => el.scrollHeight > el.clientHeight")
+                if w <= 720:
+                    assert region.evaluate("(el) => el.scrollWidth <= el.clientWidth + 1")
                 region.focus()
                 assert region.evaluate("(el) => document.activeElement === el")
                 page.get_by_role("searchbox",name="Find a genre").fill("drama")
@@ -54,6 +56,8 @@ with TemporaryDirectory() as tmp:
                 page.get_by_label("Order by").select_option("1")
             if view == "Cohorts":
                 cohort = page.get_by_role("region",name="Genre by decade")
+                if w <= 720:
+                    assert cohort.evaluate("(el) => el.scrollWidth <= el.clientWidth + 1")
                 page.locator("#cohort-genre").select_option("Drama")
                 plot=page.get_by_role("region",name="Mean rating across decades")
                 assert plot.is_visible()
