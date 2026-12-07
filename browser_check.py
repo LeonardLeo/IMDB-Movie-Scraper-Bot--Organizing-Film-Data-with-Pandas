@@ -26,6 +26,12 @@ with TemporaryDirectory() as tmp:
             assert page.evaluate("document.documentElement.scrollWidth<=document.documentElement.clientWidth+2")
             if view == "Overview":
                 assert page.get_by_role("region",name="Release counts by decade").is_visible()
+                region = page.get_by_role("region",name="Release counts by decade")
+                if w <= 720:
+                    assert region.evaluate("(el) => el.scrollWidth <= el.clientWidth + 1")
+                    assert region.locator(".column").count() == 8
+                    assert region.locator(".column span").last.inner_text() == "2020"
+                    assert region.locator(".column-track i").first.evaluate("(el) => el.getBoundingClientRect().width > 0")
             if view == "Genres":
                 region = page.get_by_role("region",name="All genre comparisons")
                 assert region.evaluate("(el) => el.scrollHeight > el.clientHeight")
