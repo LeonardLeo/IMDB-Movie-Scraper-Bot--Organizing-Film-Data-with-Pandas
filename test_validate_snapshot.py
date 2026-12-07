@@ -35,7 +35,11 @@ def test_private_snapshot(inputs, tmp_path):
     validate(*inputs, out)
     assert {p.name for p in out.iterdir()} == {"movies.csv", "audit.json", "summary.json",
                                                "report.html", "validation.json"}
-    assert json.loads((out / "validation.json").read_text())["status"] == "pass"
+    receipt = json.loads((out / "validation.json").read_text())
+    assert receipt["status"] == "pass"
+    assert receipt["source"] == "user-supplied local files"
+    assert len(receipt["validator_sha256"]) == 64
+    assert set(receipt["implementation_sha256"]) == {"movie_data.py", "movie_summary.py", "movie_report.py"}
     assert "Information courtesy of" in (out / "report.html").read_text()
     with pytest.raises(FileExistsError):
         validate(*inputs, out)
@@ -95,3 +99,31 @@ def test_reconcile_detects_swapped_ratings_with_same_overall_moments(inputs, tmp
         csv.writer(stream).writerows(rows)
     with pytest.raises(ValueError, match="export rating or votes"):
         verify_source_join(*inputs, path, audit)
+
+
+def test_invented_snapshot_has_no_real_source_claim(inputs, tmp_path):
+    out = tmp_path / "invented"
+    validate(*inputs, out, synthetic=True)
+    receipt = json.loads((out / "validation.json").read_text())
+    assert receipt["source"] == "invented fixtures"
+    assert "Invented demonstration data" in (out / "report.html").read_text()
+    assert "Information courtesy of IMDb" not in (out / "report.html").read_text()
+
+
+def test_failed_reconciliation_does_not_issue_receipt(inputs, tmp_path, monkeypatch):
+    import validate_snapshot
+    out = tmp_path / "invalid"
+    def fail(*args):
+        raise ValueError("injected mismatch")
+    monkeypatch.setattr(validate_snapshot, "reconcile", fail)
+    with pytest.raises(ValueError, match="injected mismatch"):
+        validate(*inputs, out)
+    assert not (out / "validation.json").exists()
+
+
+def test_mixed_scale_fixture():
+    from scale_check import run
+    result = run(120)
+    assert result["pipeline"] == "pass"
+    assert result["source_to_export_verification"] == "pass"
+    assert result["synthetic_rating_rows"] == 61

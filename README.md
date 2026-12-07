@@ -79,7 +79,7 @@ For a personal, non-commercial run with authorised source files, the validation 
 python validate_snapshot.py --basics local_data/title.basics.tsv.gz --ratings local_data/title.ratings.tsv.gz --output local_results/verified --min-votes 100
 ```
 
-The validation rereads the exported CSV, compares its counts, rating statistics and coverage against the audit and summary, checks the original file fingerprints again, and independently verifies each exported title and rating against the source records. A failed check does not produce a passing validation record. Do not upload the private output directory or run this command with real IMDb data in public CI.
+The validation rereads the exported CSV, compares its counts, rating statistics and coverage against the audit and summary, checks the original file fingerprints again, and independently verifies each exported title and rating against the source records. A failed check does not produce a passing validation record. The validation record includes the code fingerprints and elapsed time, not movie records or rating results. A successful local run produces five files: the movie table, audit, statistical summary, HTML report and validation receipt. Do not upload the private output directory or run this command with real IMDb data in public CI.
 
 ## Local visual report
 
@@ -95,7 +95,7 @@ The original scraping bot is retained as historical source material; the maintai
 
 ## Tests and limitations
 
-The automated tests use invented film records to check data joining, missing ratings, duplicate IDs, invalid ratings, output protection, genre overlap and the minimum vote threshold. The scale check (`python scale_check.py`) exercises the entire compressed-file pipeline, SQLite join, summary and HTML report on 100,000 invented title records. The [recorded test and scale check](https://github.com/LeonardLeo/IMDb-Movie-Metadata-Analysis/actions/runs/47875226950) passed 31 tests and processed 100,000 invented title records plus 50,000 invented rating records in 13.61 seconds on its workflow runner. Traced peak Python allocations were 1.86 MiB; that measurement excludes native SQLite memory and does not represent total process memory. The included test fixtures are invented; catalogue findings require running the scripts on an authorised local dataset.
+The automated tests use invented film records to check data joining, missing ratings, duplicate IDs, invalid ratings, output protection, genre overlap and the minimum vote threshold. The scale check (`python scale_check.py`) generates 100,000 invented title records with missing fields, multiple genres, excluded titles, unmatched ratings and reversed rating-file ordering. It exercises the compressed-file join, statistical summary, report and independent source-to-export reconciliation. The [recorded test and scale check](https://github.com/LeonardLeo/IMDb-Movie-Metadata-Analysis/actions/runs/47875226950) passed 31 tests and processed 100,000 invented title records plus 50,000 invented rating records in 13.61 seconds on its workflow runner. Traced peak Python allocations were 1.86 MiB; that measurement excludes native SQLite memory and does not represent total process memory. The included test fixtures are invented; catalogue findings require running the scripts on an authorised local dataset.
 
 IMDb ratings reflect the users who chose to vote, rather than the entire cinema audience. Neither input file contains box office earnings or age certificates.
 
