@@ -68,3 +68,14 @@ def test_demo_is_labelled_and_consistent(tmp_path):
     assert result["rated_movies"] == 144
     assert result["vote_sensitivity"][0]["films"] == 144
     assert "Invented demonstration data" in p.read_text()
+
+
+def test_chart_values_and_zero_ratings(tmp_path):
+    from movie_report import columns, retention_chart
+    chart = columns([("1950", 0), ("1960", 20)], "Release counts")
+    assert "height:0.00%" in chart
+    assert "height:100.00%" in chart
+    assert "1950" in chart and "1960" in chart
+    assert "No eligible observations." in columns([("1950", 0)], "Release counts")
+    assert "No rated films." in retention_chart([], 0)
+    assert "width:25.00%" in retention_chart([{"minimum_votes": 100, "films": 1}], 4)

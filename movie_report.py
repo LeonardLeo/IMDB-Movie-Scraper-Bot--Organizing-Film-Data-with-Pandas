@@ -23,6 +23,28 @@ def bars(items):
     ) + '</div>'
 
 
+def columns(items, label):
+    """Zero-baseline categorical chart with a text equivalent for every value."""
+    if not items or not any(v for _, v in items):
+        return '<p class="muted">No eligible observations.</p>'
+    maximum = max(v for _, v in items)
+    cells = ''.join(
+        f'<div class="column"><strong>{v:,}</strong><div class="column-track"><i style="height:{100*v/maximum:.2f}%"></i></div><span>{escape(k)}</span></div>'
+        for k, v in items
+    )
+    return f'<div class="column-scroll" role="region" tabindex="0" aria-label="{escape(label)}"><div class="columns">{cells}</div></div>'
+
+
+def retention_chart(observations, rated):
+    if not observations or not rated:
+        return '<p class="muted">No rated films.</p>'
+    cells = ''.join(
+        f'<div class="bar"><span>{v["minimum_votes"]:,}+</span><div class="track" aria-hidden="true"><i style="width:{100*v["films"]/rated:.2f}%"></i></div><strong>{percentage(v["films"],rated)}</strong></div>'
+        for v in observations
+    )
+    return '<div class="retention" aria-label="Share of rated films retained">' + cells + '</div>'
+
+
 def table(headers, rows, caption):
     head = ''.join(f'<th scope="col">{escape(h)}</th>' for h in headers)
     body = ''.join('<tr><th scope="row">' + escape(r[0]) + '</th>' +
@@ -61,19 +83,22 @@ def create_report(summary, path, *, synthetic=False):
                          percentage(v["films"], rated),
                          f'{v["mean_rating"]:.3f}' if v["mean_rating"] is not None else "—")
                         for v in summary.get("vote_sensitivity", [])]
+    retention = retention_chart(summary.get("vote_sensitivity", []), rated)
     sensitivity_table = table(("Minimum votes", "Films", "Share of rated", "Mean / 10"), sensitivity_rows, "Vote threshold sensitivity")
     stamp = "Invented demonstration data" if synthetic else "Private snapshot"
     document = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Film catalogue analysis</title>
 <style>
 *{{box-sizing:border-box}}body{{margin:0;background:#f8f6f1;color:#24252a;font:15px/1.5 system-ui, sans-serif}}main{{max-width:1180px;margin:auto;padding:38px 38px 26px}}header{{border-top:5px solid #283654;border-bottom:1px solid #c8c5bd;padding:18px 0 24px;display:flex;justify-content:space-between;gap:24px;align-items:end}}h1{{font:normal clamp(34px,5vw,59px)/1.06 Georgia,serif;letter-spacing:-.035em;margin:8px 0 10px}}h2{{font:normal 24px/1.2 Georgia,serif;margin:0 0 8px}}p{{margin:8px 0}}.eyebrow{{font-size:11px;letter-spacing:.13em;font-weight:700;text-transform:uppercase;color:#50576a}}.stamp{{color:#50576a;font-size:12px;white-space:nowrap}}.muted{{font-size:13px;color:#555761}}.metrics{{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid #c8c5bd}}.metric{{padding:22px 18px 20px 0;min-width:0}}.metric+.metric{{border-left:1px solid #c8c5bd;padding-left:24px}}.metric strong{{font:normal clamp(26px,4vw,40px)/1.2 Georgia,serif;display:block;font-variant-numeric:tabular-nums}}.layout{{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin:30px 0}}section{{min-width:0;border-top:2px solid #283654;padding-top:15px}}.bar{{display:grid;grid-template-columns:minmax(78px,1fr) minmax(35px,2fr) minmax(48px,auto);gap:8px;align-items:center;margin:8px 0;font-size:13px}}.bar span{{overflow-wrap:anywhere}}.bar strong{{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}}.track{{background:#e7e4df;height:12px}}.track i{{display:block;background:#40577f;height:100%}}.bars{{max-height:340px;overflow:auto;padding-right:5px}}.table-wrap{{overflow:auto;max-height:365px;border-bottom:1px solid #c8c5bd}}table{{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}}th,td{{padding:10px 8px;text-align:right;border-bottom:1px solid #dedbd5;white-space:nowrap}}th:first-child,td:first-child{{text-align:left;white-space:normal}}tbody th{{font-weight:500}}thead th{{position:sticky;top:0;background:#efede7;font-weight:650}}:focus-visible{{outline:2px solid #283654;outline-offset:3px}}.sr{{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}}footer{{margin:28px 0 0;color:#555761;font-size:12px;border-top:1px solid #c8c5bd;padding-top:16px}}@media(max-width:720px){{main{{padding:20px 16px}}header{{display:block}}.stamp{{display:block;margin-top:12px}}.metric{{padding:14px 8px 14px 0}}.metric+.metric{{padding-left:10px}}.metric strong{{font-size:25px}}.metric .muted{{font-size:11px}}.layout{{grid-template-columns:1fr;gap:23px;margin:23px 0}}}}@media print{{main{{max-width:none;padding:0}}.bars,.table-wrap{{max-height:none;overflow:visible}}thead th{{position:static}}section{{break-inside:auto}}tr{{break-inside:avoid}}}}
 [hidden]{{display:none!important}}#views{{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid #c8c5bd;margin:18px 0 22px}}#views button{{font:600 14px system-ui;color:#50576a;background:transparent;border:0;border-bottom:3px solid transparent;padding:12px 4px;cursor:pointer}}#views button[aria-pressed=true]{{color:#283654;border-bottom-color:#283654;background:#eeece6}}[data-panel]>.layout{{margin-top:0}}#genre-tools{{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:16px 0}}#genre-search{{font:inherit;border:1px solid #a5a5a8;background:white;padding:8px 10px;min-width:0;max-width:100%}}#genre-count{{font-size:12px;color:#555761}}@media(max-width:720px){{#views button{{font-size:12px}}#genre-tools{{gap:8px}}#genre-search{{width:100%}}}}@media print{{#views,#genre-tools{{display:none!important}}[data-panel][hidden],tr[hidden]{{display:revert!important}}[data-panel]{{margin-bottom:20px}}}}
+
+.column-scroll{{overflow-x:auto;padding:8px 0 6px}}.columns{{display:flex;gap:10px;align-items:stretch;min-width:max-content}}.column{{flex:1;min-width:54px;display:grid;grid-template-rows:24px 112px auto;align-items:end;text-align:center;font-size:12px;font-variant-numeric:tabular-nums}}.column strong{{font-size:12px;white-space:nowrap}}.column-track{{height:112px;border-bottom:1px solid #a5a5a8;display:flex;align-items:end;justify-content:center;background:repeating-linear-gradient(to top,#e7e4df 0,#e7e4df 1px,transparent 1px,transparent 28px)}}.column-track i{{display:block;width:62%;background:#40577f}}.column span{{align-self:start;padding-top:6px;white-space:nowrap}}.retention{{margin:14px 0 18px}}#genre-sort,#genre-min{{font:inherit;border:1px solid #a5a5a8;background:white;padding:8px;max-width:100%}}#genre-min{{width:100px}}#genre-empty{{padding:12px 0}}@media(max-width:720px){{.columns{{gap:7px}}.column{{min-width:49px}}#genre-tools label{{font-size:13px}}#genre-sort{{flex:1}}#genre-count{{flex-basis:100%}}}}@media print{{.column-scroll{{overflow:visible}}.column{{min-width:0}}}}
 </style></head><body><main>
 <header><div><span class="eyebrow">Catalogue / descriptive analysis</span><h1>Film catalogue analysis</h1><p>Release patterns, genre composition and ratings from a local dataset.</p></div><span class="stamp">{stamp} · {threshold:,}+ vote threshold</span></header>
 <div class="metrics"><div class="metric"><span class="muted">Films</span><strong>{total:,}</strong></div><div class="metric"><span class="muted">Rating coverage</span><strong>{percentage(rated,total)}</strong><span class="muted">{rated:,} rated</span></div><div class="metric"><span class="muted">At least {threshold:,} votes</span><strong>{eligible:,}</strong><span class="muted">{percentage(eligible,total)} of all films</span></div></div>
 <nav id="views" aria-label="Report views" hidden><button type="button" data-view="overview" aria-pressed="true">Overview</button><button type="button" data-view="genres" aria-pressed="false">Genres</button><button type="button" data-view="ratings" aria-pressed="false">Ratings</button><button type="button" data-view="quality" aria-pressed="false">Data quality</button></nav>
-<div data-panel="overview"><div class="layout"><section><h2>Release history</h2><p class="muted">Known release years grouped by decade.</p>{bars(sorted(decades.items()))}</section><section><h2>Genre composition</h2><p class="muted">A film may belong to more than one genre.</p>{bars(genre_counts[:10])}<p class="muted">Ten most frequent genres; the Genres view contains every entry.</p></section></div><section><h2>Runtime distribution</h2><p class="muted">Minutes; films without a recorded runtime are excluded.</p>{bars(list(summary.get("runtime_bands", {}).items()))}</section></div>
-<div data-panel="genres"><section><h2>Ratings by genre</h2><p class="muted">All genres, ordered by number of films. Ratings are title-weighted means for films meeting the vote threshold; a dash indicates no eligible mean.</p><div id="genre-tools" hidden><label for="genre-search">Find a genre</label> <input id="genre-search" type="search" placeholder="Search by name" autocomplete="off"><span id="genre-count" role="status"></span></div>{genre_table}</section></div>
-<div data-panel="ratings"><div class="layout"><section><h2>Coverage by decade</h2><p class="muted">Rated share and threshold eligibility help distinguish catalogue coverage from viewer participation.</p>{decade_table}</section><section><h2>Vote threshold sensitivity</h2><p class="muted">Each row applies a different minimum vote count to the same catalogue. Means weight films equally; a higher cutoff does not remove selection bias.</p>{sensitivity_table}</section></div></div>
+<div data-panel="overview"><div class="layout"><section><h2>Release history</h2><p class="muted">Known release years grouped by decade. The latest decade may be incomplete.</p>{columns(sorted(decades.items()), "Release counts by decade")}</section><section><h2>Genre composition</h2><p class="muted">A film may belong to more than one genre.</p>{bars(genre_counts[:10])}<p class="muted">Ten most frequent genres; the Genres view contains every entry.</p></section></div><section><h2>Runtime distribution</h2><p class="muted">Minutes; films without a recorded runtime are excluded.</p>{columns(list(summary.get("runtime_bands", {}).items()), "Runtime bands")}</section></div>
+<div data-panel="genres"><section><h2>Ratings by genre</h2><p class="muted">Compare every genre. Ratings are title-weighted means for films meeting the vote threshold; a dash indicates no eligible mean.</p><div id="genre-tools" hidden><label for="genre-search">Find a genre</label> <input id="genre-search" type="search" placeholder="Search by name" autocomplete="off"><label for="genre-sort">Order by</label><select id="genre-sort"><option value="1">Film count</option><option value="2">Rating coverage</option><option value="3">Eligible films</option><option value="4">Mean rating</option><option value="0">Genre name</option></select><label for="genre-min">Minimum eligible films</label><input id="genre-min" type="number" min="0" step="1" value="0"><span id="genre-count" role="status"></span></div>{genre_table}<p id="genre-empty" hidden class="muted">No genres match these filters.</p></section></div>
+<div data-panel="ratings"><div class="layout"><section><h2>Coverage by decade</h2><p class="muted">Rated share and threshold eligibility help distinguish catalogue coverage from viewer participation.</p>{decade_table}</section><section><h2>Vote threshold sensitivity</h2><p class="muted">Each row applies a different minimum vote count to the same catalogue. Means weight films equally; a higher cutoff does not remove selection bias.</p>{retention}<p class="muted">Share of rated films retained at each cutoff. The table also reports the title-weighted mean.</p>{sensitivity_table}</section></div></div>
 <div data-panel="quality"><section><h2>Data completeness</h2>{missing_table}</section></div>
 <footer>Local use only. Ratings reflect participating voters, not all viewers. Do not redistribute IMDb-derived outputs.</footer></main><script type="text/javascript">
 const nav=document.getElementById("views");
@@ -88,14 +113,42 @@ nav.hidden=false;show("overview");
 const search=document.getElementById("genre-search");
 const rows=[...document.querySelectorAll('[aria-label="All genre comparisons"] tbody tr')].filter(row=>row.querySelector("th"));
 const status=document.getElementById("genre-count");
+const sort=document.getElementById("genre-sort");
+const minimum=document.getElementById("genre-min");
+const empty=document.getElementById("genre-empty");
+const body=document.querySelector('[aria-label="All genre comparisons"] tbody');
+function value(row, col) {{
+    const text=row.cells[col].textContent.trim();
+    if(col===0)return text.toLowerCase();
+    if(text==="—")return null;
+    return Number(text.replace(/[,%]/g,""));
+}}
 function filter() {{
     const query=search.value.trim().toLowerCase();
+    const min=Math.max(0,Math.ceil(Number(minimum.value)||0));
+    const col=Number(sort.value);
+    const ordered=[...rows].sort((a,b)=>{{
+        const x=value(a,col),y=value(b,col);
+        if(x===null&&y!==null)return 1;
+        if(y===null&&x!==null)return -1;
+        const result=col===0?x.localeCompare(y):(x===null?0:y-x);
+        return result||value(a,0).localeCompare(value(b,0));
+    }});
     let count=0;
-    rows.forEach(row=>{{row.hidden=!row.querySelector("th").textContent.toLowerCase().includes(query);if(!row.hidden)count++;}});
+    ordered.forEach(row=>{{
+        row.hidden=!value(row,0).includes(query)||(value(row,3)||0)<min;
+        if(!row.hidden)count++;
+        body.appendChild(row);
+    }});
+    empty.hidden=count!==0;
     status.textContent=count+" of "+rows.length+" genres";
+    body.closest(".table-wrap").scrollTop=0;
 }}
 document.getElementById("genre-tools").hidden=false;
-search.addEventListener("input",filter);filter();
+search.addEventListener("input",filter);
+sort.addEventListener("change",filter);
+minimum.addEventListener("input",filter);
+filter();
 </script></body></html>"""
     with Path(path).open("x", encoding="utf-8") as stream:
         stream.write(document)

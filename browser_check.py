@@ -20,10 +20,12 @@ with TemporaryDirectory() as tmp:
         assert "2,400" in page.locator("body").inner_text()
         assert page.get_by_role("heading",name="Data completeness").is_hidden()
         for name,w,h,view in [("desktop",1280,900,"Overview"),("mobile",390,844,"Overview"),
-                              ("genres",1280,900,"Genres"),("ratings",1280,900,"Ratings")]:
+                              ("genres",1280,900,"Genres"),("ratings",1280,900,"Ratings"),("quality",390,844,"Data quality")]:
             page.set_viewport_size({"width":w,"height":h})
             page.get_by_role("button",name=view,exact=True).click()
             assert page.evaluate("document.documentElement.scrollWidth<=document.documentElement.clientWidth+2")
+            if view == "Overview":
+                assert page.get_by_role("region",name="Release counts by decade").is_visible()
             if view == "Genres":
                 region = page.get_by_role("region",name="All genre comparisons")
                 assert region.evaluate("(el) => el.scrollHeight > el.clientHeight")
@@ -35,8 +37,18 @@ with TemporaryDirectory() as tmp:
                 assert page.get_by_role("rowheader",name="Comedy",exact=True).is_hidden()
                 page.get_by_role("searchbox",name="Find a genre").fill("")
                 assert page.get_by_role("status").inner_text()=="18 of 18 genres"
+                page.get_by_label("Order by").select_option("4")
+                means=page.locator('[aria-label="All genre comparisons"] tbody tr:not([hidden]) td:last-child').all_text_contents()
+                numeric=[float(x) for x in means if x!="—"]
+                assert numeric==sorted(numeric,reverse=True)
+                page.get_by_label("Minimum eligible films").fill("999999")
+                assert page.get_by_text("No genres match these filters.").is_visible()
+                assert page.get_by_role("status").inner_text()=="0 of 18 genres"
+                page.get_by_label("Minimum eligible films").fill("0")
+                page.get_by_label("Order by").select_option("1")
             if view == "Ratings":
                 assert page.get_by_role("region",name="Vote threshold sensitivity").is_visible()
+                assert page.locator(".retention .bar").count()==5
             page.locator("body").click(position={"x":2,"y":2})
             data=base64.b64encode(page.screenshot(type="jpeg",quality=75,full_page=True)).decode()
             for k in range(0,len(data),6000):
