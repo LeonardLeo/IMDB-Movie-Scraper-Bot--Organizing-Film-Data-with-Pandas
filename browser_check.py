@@ -38,23 +38,32 @@ with TemporaryDirectory() as tmp:
                 region.focus()
                 assert region.evaluate("(el) => document.activeElement === el")
                 page.get_by_role("searchbox",name="Find a genre").fill("drama")
-                assert page.get_by_role("status").inner_text()=="1 of 18 genres"
+                assert page.locator("#genre-count").inner_text()=="1 of 18 genres"
                 assert page.get_by_role("rowheader",name="Drama",exact=True).is_visible()
                 assert page.get_by_role("rowheader",name="Comedy",exact=True).is_hidden()
                 page.get_by_role("searchbox",name="Find a genre").fill("")
-                assert page.get_by_role("status").inner_text()=="18 of 18 genres"
+                assert page.locator("#genre-count").inner_text()=="18 of 18 genres"
                 page.get_by_label("Order by").select_option("4")
-                means=page.locator('[aria-label="All genre comparisons"] tbody tr:not([hidden]) td:last-child').all_text_contents()
+                means=page.locator('[aria-label="All genre comparisons"] tbody tr:not([hidden]) td:nth-child(5)').all_text_contents()
                 numeric=[float(x) for x in means if x!="—"]
                 assert numeric==sorted(numeric,reverse=True)
                 page.get_by_label("Minimum eligible films").fill("999999")
                 assert page.get_by_text("No genres match these filters.").is_visible()
-                assert page.get_by_role("status").inner_text()=="0 of 18 genres"
+                assert page.locator("#genre-count").inner_text()=="0 of 18 genres"
                 page.get_by_label("Minimum eligible films").fill("0")
                 page.get_by_label("Order by").select_option("1")
+                cohort = page.get_by_role("region",name="Genre by decade")
+                page.locator("#cohort-genre").select_option("Drama")
+                assert cohort.locator("tbody tr:not([hidden])").count() > 0
+                assert set(cohort.locator("tbody tr:not([hidden]) th").all_text_contents()) == {"Drama"}
+                page.locator("#cohort-min").fill("999999")
+                assert page.get_by_text("No cohorts match these filters.").is_visible()
+                page.locator("#cohort-min").fill("1")
+                page.locator("#cohort-genre").select_option("")
             if view == "Ratings":
                 assert page.get_by_role("region",name="Vote threshold sensitivity").is_visible()
                 assert page.locator(".retention .bar").count()==5
+                assert page.get_by_role("region",name="Eligible film rating distribution").locator(".bar").count()==10
             page.locator("body").click(position={"x":2,"y":2})
             data=base64.b64encode(page.screenshot(type="jpeg",quality=75,full_page=True)).decode()
             for k in range(0,len(data),6000):

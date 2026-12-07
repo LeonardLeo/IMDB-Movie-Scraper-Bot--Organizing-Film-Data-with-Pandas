@@ -79,3 +79,16 @@ def test_chart_values_and_zero_ratings(tmp_path):
     assert "No eligible observations." in columns([("1950", 0)], "Release counts")
     assert "No rated films." in retention_chart([], 0)
     assert "width:25.00%" in retention_chart([{"minimum_votes": 100, "films": 1}], 4)
+
+
+def test_cohort_and_distribution_render(tmp_path):
+    from demo_report import make_demo
+    path = tmp_path / "demo.html"
+    result = make_demo(path, 360)
+    text = path.read_text()
+    assert "Genre ratings across decades" in text
+    assert 'aria-label="Genre by decade"' in text
+    assert "Sample SD" in text
+    assert "Distribution of film ratings" in text
+    assert sum(result["rating_distribution"].values()) == result["movies_meeting_threshold"]
+    assert result["eligible_rating_statistics"]["sample_sd"] > 0

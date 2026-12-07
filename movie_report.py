@@ -67,16 +67,18 @@ def create_report(summary, path, *, synthetic=False):
     coverage = summary.get("genre_coverage", {})
     ratings = summary["genre_ratings"]
     genre_rows = []
+    genre_stats = summary.get("genre_rating_statistics", {})
     for genre, count in genre_counts:
         score = ratings.get(genre, {})
         c = coverage.get(genre)
         genre_rows.append((genre, f"{count:,}", percentage(c["rated"], count) if c else "—",
-                           f'{score.get("movies", 0):,}', f'{score["mean_rating"]:.3f}' if score else "—"))
+                           f'{score.get("movies", 0):,}', f'{score["mean_rating"]:.3f}' if score else "—",
+                           f'{genre_stats[genre]["sample_sd"]:.3f}' if genre in genre_stats and genre_stats[genre]["sample_sd"] is not None else "—"))
     decade_rows = [(d, f'{v["films"]:,}', percentage(v["rated"], v["films"]),
                     f'{v["eligible"]:,}') for d, v in summary.get("decade_coverage", {}).items()]
     missing = summary.get("missing_fields", {})
     missing_rows = [(k.capitalize(), f"{v:,}", percentage(v, total)) for k, v in missing.items()]
-    genre_table = table(("Genre", "Films", "Rated", "Eligible", "Mean / 10"), genre_rows, "All genre comparisons")
+    genre_table = table(("Genre", "Films", "Rated", "Eligible", "Mean / 10", "Sample SD"), genre_rows, "All genre comparisons")
     decade_table = table(("Decade", "Films", "Rated", "Eligible"), decade_rows, "Release and rating coverage by decade")
     missing_table = table(("Field", "Missing", "Share"), missing_rows, "Missing data")
     sensitivity_rows = [(f'{v["minimum_votes"]:,}', f'{v["films"]:,}',
@@ -85,6 +87,15 @@ def create_report(summary, path, *, synthetic=False):
                         for v in summary.get("vote_sensitivity", [])]
     retention = retention_chart(summary.get("vote_sensitivity", []), rated)
     sensitivity_table = table(("Minimum votes", "Films", "Share of rated", "Mean / 10"), sensitivity_rows, "Vote threshold sensitivity")
+    cohorts = summary.get("genre_decade_ratings", [])
+    cohort_rows = [(c["genre"], c["decade"], f'{c["films"]:,}', f'{c["mean"]:.3f}',
+                    f'{c["sample_sd"]:.3f}' if c["sample_sd"] is not None else "—") for c in cohorts]
+    cohort_table = table(("Genre", "Decade", "Eligible films", "Mean / 10", "Sample SD"), cohort_rows, "Genre by decade")
+    cohort_options = ''.join(f'<option value="{escape(g)}">{escape(g)}</option>' for g in sorted({c["genre"] for c in cohorts}))
+    distribution = [(f'{i}–<{i+1}' if i < 10 else "10", summary.get("rating_distribution", {}).get(str(i), 0)) for i in range(1, 11)]
+    overall = summary.get("eligible_rating_statistics", {})
+    mean_label = f'{overall["mean"]:.2f}' if overall.get("mean") is not None else "—"
+    sd_label = f'{overall["sample_sd"]:.2f}' if overall.get("sample_sd") is not None else "—"
     stamp = "Invented demonstration data" if synthetic else "Private snapshot"
     document = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Film catalogue analysis</title>
 <style>
@@ -92,13 +103,14 @@ def create_report(summary, path, *, synthetic=False):
 [hidden]{{display:none!important}}#views{{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid #c8c5bd;margin:18px 0 22px}}#views button{{font:600 14px system-ui;color:#50576a;background:transparent;border:0;border-bottom:3px solid transparent;padding:12px 4px;cursor:pointer}}#views button[aria-pressed=true]{{color:#283654;border-bottom-color:#283654;background:#eeece6}}[data-panel]>.layout{{margin-top:0}}#genre-tools{{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:16px 0}}#genre-search{{font:inherit;border:1px solid #a5a5a8;background:white;padding:8px 10px;min-width:0;max-width:100%}}#genre-count{{font-size:12px;color:#555761}}@media(max-width:720px){{#views button{{font-size:12px}}#genre-tools{{gap:8px}}#genre-search{{width:100%}}}}@media print{{#views,#genre-tools{{display:none!important}}[data-panel][hidden],tr[hidden]{{display:revert!important}}[data-panel]{{margin-bottom:20px}}}}
 
 .column-scroll{{overflow-x:auto;padding:8px 0 6px}}.columns{{display:flex;gap:10px;align-items:stretch;min-width:max-content}}.column{{flex:1;min-width:54px;display:grid;grid-template-rows:24px 112px auto;align-items:end;text-align:center;font-size:12px;font-variant-numeric:tabular-nums}}.column strong{{font-size:12px;white-space:nowrap}}.column-track{{height:112px;border-bottom:1px solid #a5a5a8;display:flex;align-items:end;justify-content:center;background:repeating-linear-gradient(to top,#e7e4df 0,#e7e4df 1px,transparent 1px,transparent 28px)}}.column-track i{{display:block;width:62%;background:#40577f}}.column span{{align-self:start;padding-top:6px;white-space:nowrap}}.retention{{margin:14px 0 18px}}#genre-sort,#genre-min{{font:inherit;border:1px solid #a5a5a8;background:white;padding:8px;max-width:100%}}#genre-min{{width:100px}}#genre-empty{{padding:12px 0}}@media(max-width:720px){{.columns{{gap:7px}}.column{{min-width:49px}}#genre-tools label{{font-size:13px}}#genre-sort{{flex:1}}#genre-count{{flex-basis:100%}}}}@media(max-width:720px){{[aria-label="Release counts by decade"] .columns{{display:grid;min-width:0;gap:8px}}[aria-label="Release counts by decade"] .column{{grid-template-columns:42px minmax(0,1fr) 56px;grid-template-rows:20px;gap:8px;min-width:0;align-items:center;text-align:left}}[aria-label="Release counts by decade"] .column span{{grid-column:1;grid-row:1;padding-top:0;align-self:center}}[aria-label="Release counts by decade"] .column strong{{grid-column:3;grid-row:1;text-align:right}}[aria-label="Release counts by decade"] .column-track{{grid-column:2;grid-row:1;height:13px;background:#e7e4df;border:0;justify-content:start;align-items:stretch}}[aria-label="Release counts by decade"] .column-track i{{width:var(--value);height:100%!important}}}}@media print{{.column-scroll{{overflow:visible}}.column{{min-width:0}}}}
+#cohort-tools{{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:14px 0}}#cohort-tools select,#cohort-tools input{{font:inherit;background:white;border:1px solid #a5a5a8;padding:8px;max-width:100%}}#cohort-min{{width:105px}}#cohort-count{{font-size:12px;color:#555761}}.statline{{display:flex;flex-wrap:wrap;gap:18px;margin:14px 0 18px;font-size:13px}}.statline strong{{font:normal 25px Georgia,serif;color:#283654;display:block}}.rating-distribution{{margin:22px 0 28px}}@media(max-width:720px){{#cohort-tools label{{font-size:13px}}#cohort-tools select{{flex:1}}#cohort-count{{flex-basis:100%}}.rating-distribution .bars{{max-height:none}}}}@media print{{#cohort-tools{{display:none!important}}}}
 </style></head><body><main>
 <header><div><span class="eyebrow">Catalogue / descriptive analysis</span><h1>Film catalogue analysis</h1><p>Release patterns, genre composition and ratings from a local dataset.</p></div><span class="stamp">{stamp} · {threshold:,}+ vote threshold</span></header>
 <div class="metrics"><div class="metric"><span class="muted">Films</span><strong>{total:,}</strong></div><div class="metric"><span class="muted">Rating coverage</span><strong>{percentage(rated,total)}</strong><span class="muted">{rated:,} rated</span></div><div class="metric"><span class="muted">At least {threshold:,} votes</span><strong>{eligible:,}</strong><span class="muted">{percentage(eligible,total)} of all films</span></div></div>
 <nav id="views" aria-label="Report views" hidden><button type="button" data-view="overview" aria-pressed="true">Overview</button><button type="button" data-view="genres" aria-pressed="false">Genres</button><button type="button" data-view="ratings" aria-pressed="false">Ratings</button><button type="button" data-view="quality" aria-pressed="false">Data quality</button></nav>
 <div data-panel="overview"><div class="layout"><section><h2>Release history</h2><p class="muted">Known release years grouped by decade. The latest decade may be incomplete.</p>{columns(sorted(decades.items()), "Release counts by decade")}</section><section><h2>Genre composition</h2><p class="muted">A film may belong to more than one genre.</p>{bars(genre_counts[:10])}<p class="muted">Ten most frequent genres; the Genres view contains every entry.</p></section></div><section><h2>Runtime distribution</h2><p class="muted">Minutes; films without a recorded runtime are excluded.</p>{columns(list(summary.get("runtime_bands", {}).items()), "Runtime bands")}</section></div>
-<div data-panel="genres"><section><h2>Ratings by genre</h2><p class="muted">Compare every genre. Ratings are title-weighted means for films meeting the vote threshold; a dash indicates no eligible mean.</p><div id="genre-tools" hidden><label for="genre-search">Find a genre</label> <input id="genre-search" type="search" placeholder="Search by name" autocomplete="off"><label for="genre-sort">Order by</label><select id="genre-sort"><option value="1">Film count</option><option value="2">Rating coverage</option><option value="3">Eligible films</option><option value="4">Mean rating</option><option value="0">Genre name</option></select><label for="genre-min">Minimum eligible films</label><input id="genre-min" type="number" min="0" step="1" value="0"><span id="genre-count" role="status"></span></div>{genre_table}<p id="genre-empty" hidden class="muted">No genres match these filters.</p></section></div>
-<div data-panel="ratings"><div class="layout"><section><h2>Coverage by decade</h2><p class="muted">Rated share and threshold eligibility help distinguish catalogue coverage from viewer participation.</p>{decade_table}</section><section><h2>Vote threshold sensitivity</h2><p class="muted">Each row applies a different minimum vote count to the same catalogue. Means weight films equally; a higher cutoff does not remove selection bias.</p>{retention}<p class="muted">Share of rated films retained at each cutoff. The table also reports the title-weighted mean.</p>{sensitivity_table}</section></div></div>
+<div data-panel="genres"><section><h2>Ratings by genre</h2><p class="muted">Compare every genre. Ratings are title-weighted means for films meeting the vote threshold; sample SD describes dispersion across film-level average ratings. A dash indicates insufficient observations.</p><div id="genre-tools" hidden><label for="genre-search">Find a genre</label> <input id="genre-search" type="search" placeholder="Search by name" autocomplete="off"><label for="genre-sort">Order by</label><select id="genre-sort"><option value="1">Film count</option><option value="2">Rating coverage</option><option value="3">Eligible films</option><option value="4">Mean rating</option><option value="5">Rating dispersion</option><option value="0">Genre name</option></select><label for="genre-min">Minimum eligible films</label><input id="genre-min" type="number" min="0" step="1" value="0"><span id="genre-count" role="status"></span></div>{genre_table}<p id="genre-empty" hidden class="muted">No genres match these filters.</p></section><section class="rating-distribution"><h2>Genre ratings across decades</h2><p class="muted">Compare films within the same genre across release decades. Films can appear in multiple genres. Small cohorts are descriptive only; the sample SD is not a confidence interval.</p><div id="cohort-tools" hidden><label for="cohort-genre">Genre</label><select id="cohort-genre"><option value="">All genres</option>{cohort_options}</select><label for="cohort-min">Minimum films</label><input id="cohort-min" type="number" min="1" step="1" value="1"><span id="cohort-count" role="status"></span></div>{cohort_table}<p id="cohort-empty" hidden class="muted">No cohorts match these filters.</p></section></div>
+<div data-panel="ratings"><div class="layout"><section><h2>Coverage by decade</h2><p class="muted">Rated share and threshold eligibility help distinguish catalogue coverage from viewer participation.</p>{decade_table}</section><section><h2>Vote threshold sensitivity</h2><p class="muted">Each row applies a different minimum vote count to the same catalogue. Means weight films equally; a higher cutoff does not remove selection bias.</p>{retention}<p class="muted">Share of rated films retained at each cutoff. The table also reports the title-weighted mean.</p>{sensitivity_table}</section></div><section class="rating-distribution"><h2>Distribution of film ratings</h2><p class="muted">Films meeting the selected vote threshold. Each bar counts film-level average ratings in a one-point interval; 10 is a separate category.</p><div class="statline"><div><span class="muted">Mean rating / 10</span><strong>{mean_label}</strong></div><div><span class="muted">Sample SD</span><strong>{sd_label}</strong></div><div><span class="muted">Eligible films</span><strong>{eligible:,}</strong></div></div><div role="region" aria-label="Eligible film rating distribution">{bars(distribution) if eligible else '<p class="muted">No eligible observations.</p>'}</div></section></div>
 <div data-panel="quality"><section><h2>Data completeness</h2>{missing_table}</section></div>
 <footer>Local use only. Ratings reflect participating voters, not all viewers. Do not redistribute IMDb-derived outputs.</footer></main><script type="text/javascript">
 const nav=document.getElementById("views");
@@ -149,6 +161,25 @@ search.addEventListener("input",filter);
 sort.addEventListener("change",filter);
 minimum.addEventListener("input",filter);
 filter();
+const cohortGenre=document.getElementById("cohort-genre");
+const cohortMin=document.getElementById("cohort-min");
+const cohortRows=[...document.querySelectorAll('[aria-label="Genre by decade"] tbody tr')].filter(row=>row.querySelector("th"));
+const cohortStatus=document.getElementById("cohort-count");
+function filterCohorts() {{
+    const min=Math.max(1,Math.ceil(Number(cohortMin.value)||1));
+    let count=0;
+    cohortRows.forEach(row=>{{
+        row.hidden=(cohortGenre.value!==""&&row.cells[0].textContent!==cohortGenre.value)||value(row,2)<min;
+        if(!row.hidden)count++;
+    }});
+    cohortStatus.textContent=count+" of "+cohortRows.length+" cohorts";
+    document.getElementById("cohort-empty").hidden=count!==0;
+    document.querySelector('[aria-label="Genre by decade"]').scrollTop=0;
+}}
+document.getElementById("cohort-tools").hidden=false;
+cohortGenre.addEventListener("change",filterCohorts);
+cohortMin.addEventListener("input",filterCohorts);
+filterCohorts();
 </script></body></html>"""
     with Path(path).open("x", encoding="utf-8") as stream:
         stream.write(document)
