@@ -18,9 +18,11 @@ with TemporaryDirectory() as tmp:
         page.get_by_role("heading",name="Film catalogue analysis").wait_for()
         assert "Invented demonstration data" in page.locator("body").inner_text()
         assert "2,400" in page.locator("body").inner_text()
+        assert page.locator(".frame-mark").is_visible()
+        assert page.locator("body").evaluate("(el) => getComputedStyle(el).backgroundColor") == "rgb(17, 18, 20)"
         assert page.get_by_role("heading",name="Data completeness").is_hidden()
         for name,w,h,view in [("desktop",1280,900,"Overview"),("mobile",390,844,"Overview"),
-                              ("genres",1280,900,"Genres"),("genres_mobile",390,844,"Genres"),("cohorts",1280,900,"Cohorts"),("cohorts_mobile",390,844,"Cohorts"),("ratings",1280,900,"Ratings"),("ratings_mobile",390,844,"Ratings"),("quality",390,844,"Data quality")]:
+                              ("genres",1280,900,"Genres"),("genres_mobile",390,844,"Genres"),("cohorts",1280,900,"Cohorts"),("cohorts_mobile",390,844,"Cohorts"),("ratings",1280,900,"Ratings"),("ratings_mobile",390,844,"Ratings"),("quality",1280,900,"Data quality"),("quality_mobile",390,844,"Data quality")]:
             page.set_viewport_size({"width":w,"height":h})
             page.get_by_role("button",name=view,exact=True).click()
             assert page.evaluate("document.documentElement.scrollWidth<=document.documentElement.clientWidth+2")
@@ -84,6 +86,7 @@ with TemporaryDirectory() as tmp:
         assert page.get_by_role("heading",name="Data completeness").is_visible()
         page.emulate_media(media="print")
         assert page.get_by_role("heading",name="Ratings by genre").is_visible()
+        assert page.locator("body").evaluate("(el) => getComputedStyle(el).backgroundColor") == "rgb(255, 255, 255)"
         assert not errors, errors
         browser.close()
 print("SYNTHETIC_REPORT_BROWSER_PASS")
