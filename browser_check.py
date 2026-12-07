@@ -39,8 +39,8 @@ with TemporaryDirectory() as tmp:
                 assert region.evaluate("(el) => document.activeElement === el")
                 page.get_by_role("searchbox",name="Find a genre").fill("drama")
                 assert page.locator("#genre-count").inner_text()=="1 of 18 genres"
-                assert page.get_by_role("rowheader",name="Drama",exact=True).is_visible()
-                assert page.get_by_role("rowheader",name="Comedy",exact=True).is_hidden()
+                assert region.get_by_role("rowheader",name="Drama",exact=True).is_visible()
+                assert region.get_by_role("rowheader",name="Comedy",exact=True).is_hidden()
                 page.get_by_role("searchbox",name="Find a genre").fill("")
                 assert page.locator("#genre-count").inner_text()=="18 of 18 genres"
                 page.get_by_label("Order by").select_option("4")
