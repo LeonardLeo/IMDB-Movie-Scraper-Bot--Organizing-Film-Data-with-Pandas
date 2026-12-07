@@ -73,6 +73,14 @@ Use a separate output directory for each dataset snapshot. Existing output files
 
 ## Validate a local snapshot
 
+To download the two official files to your own computer and validate them in one step, first read the [IMDb terms](https://help.imdb.com/article/imdb/general-information/can-i-use-imdb-data-in-my-software/G5JTRESSHJBBHTGX). If your intended use meets those terms, run:
+
+```bash
+python run_local_validation.py --accept-imdb-terms
+```
+
+The command uses the official download host, reuses existing local files and writes to `local_results/verified`. Allow sufficient disk space for the compressed files, the temporary SQLite indexes and the exported table. It is never called by the public test workflow. For a different snapshot, select a new output folder with `--output`.
+
 For a personal, non-commercial run with authorised source files, the validation command checks the complete pipeline and writes the report and reconciliation result into a new private directory:
 
 ```bash
@@ -107,5 +115,6 @@ IMDb ratings reflect the users who chose to vote, rather than the entire cinema 
 - `demo_report.py`: reproducible demonstration using invented film records.
 - `test_movie_data.py` and `test_movie_report.py`: tests using invented film records.
 - `validate_snapshot.py`: local end-to-end snapshot reconciliation.
+- `run_local_validation.py`: opt-in official download and private validation.
 - `browser_check.py` and `scale_check.py`: layout and pipeline scale checks.
 - `requirements-dev.txt`: test dependencies.
