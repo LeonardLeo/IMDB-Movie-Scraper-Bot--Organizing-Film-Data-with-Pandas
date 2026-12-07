@@ -65,3 +65,33 @@ def test_private_snapshot_invalid_threshold(inputs, tmp_path):
     with pytest.raises(ValueError, match="Minimum votes"):
         validate(*inputs, tmp_path / "private", 0)
     assert not (tmp_path / "private").exists()
+
+
+def test_reconcile_rejects_title_changes_preserving_aggregates(inputs, tmp_path):
+    out = tmp_path / "private"
+    validate(*inputs, out)
+    path = out / "movies.csv"
+    audit = json.loads((out / "audit.json").read_text())
+    summary = summarise(path)
+    with path.open(newline="", encoding="utf-8") as stream:
+        rows = list(csv.reader(stream))
+    rows[1][1] = "Altered title"
+    with path.open("w", newline="", encoding="utf-8") as stream:
+        csv.writer(stream).writerows(rows)
+    with pytest.raises(ValueError, match="export title fields"):
+        reconcile(*inputs, path, audit, summary)
+
+
+def test_reconcile_detects_swapped_ratings_with_same_overall_moments(inputs, tmp_path):
+    from validate_snapshot import verify_source_join
+    out = tmp_path / "private"
+    validate(*inputs, out)
+    path = out / "movies.csv"
+    audit = json.loads((out / "audit.json").read_text())
+    with path.open(newline="", encoding="utf-8") as stream:
+        rows = list(csv.reader(stream))
+    rows[1][6:], rows[2][6:] = rows[2][6:], rows[1][6:]
+    with path.open("w", newline="", encoding="utf-8") as stream:
+        csv.writer(stream).writerows(rows)
+    with pytest.raises(ValueError, match="export rating or votes"):
+        verify_source_join(*inputs, path, audit)

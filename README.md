@@ -77,7 +77,7 @@ For a personal, non-commercial run with authorised source files, the validation 
 python validate_snapshot.py --basics local_data/title.basics.tsv.gz --ratings local_data/title.ratings.tsv.gz --output local_results/verified --min-votes 100
 ```
 
-The validation rereads the exported CSV, compares its counts, rating statistics and coverage against the audit and summary, and checks the original file fingerprints again. A failed check does not produce a passing validation record. Do not upload the private output directory or run this command with real IMDb data in public CI.
+The validation rereads the exported CSV, compares its counts, rating statistics and coverage against the audit and summary, checks the original file fingerprints again, and independently verifies each exported title and rating against the source records. A failed check does not produce a passing validation record. Do not upload the private output directory or run this command with real IMDb data in public CI.
 
 ## Local visual report
 
